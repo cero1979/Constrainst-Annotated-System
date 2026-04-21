@@ -1,0 +1,7 @@
+id,species,baseline,outcome,conflictAnn,approveAnn,reviewAnn,rejectAnn
+70,versicolor,conflict,review,m,bot,l,bot
+77,versicolor,conflict,review,l,bot,l,bot
+83,versicolor,conflict,review,m,bot,l,bot
+114,virginica,conflict,approveReview,l,m,l,bot
+127,virginica,conflict,review,m,bot,l,bot
+149,virginica,conflict,approveReview,l,m,l,bot

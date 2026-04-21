@@ -1,0 +1,2 @@
+unknownStatus,positiveStatus,negativeStatus,mixedStatus,falseBelowMixed,mixedBelowTrue,negativeBelowUnknown,mixedBelowPositive
+ann(neg:[] pos:[]),ann(neg:[] pos:[s1]),ann(neg:[s2] pos:[]),ann(neg:[s2] pos:[s1]),True,True,True,True

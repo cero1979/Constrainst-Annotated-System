@@ -1,0 +1,6 @@
+noise,chain,facts,naiveRounds,indexedRounds,naiveLoad,indexedLoad,sameStore
+0,10,54,10,10,162,63,True
+50,10,104,10,10,312,63,True
+100,10,154,10,10,462,63,True
+200,10,254,10,10,762,63,True
+400,10,454,10,10,1362,63,True

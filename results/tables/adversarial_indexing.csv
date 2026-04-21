@@ -1,0 +1,5 @@
+noise,valid,facts,naiveLoad,indexedLoad,sameStore
+0,50,100,100,50,True
+50,50,150,150,100,True
+100,50,200,200,150,True
+200,50,300,300,250,True

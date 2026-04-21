@@ -1,0 +1,930 @@
+{
+  "records": {
+    "scale_rows": [
+      {
+        "conflicts": 20,
+        "falseAnn": "top",
+        "h": 5,
+        "k": 5,
+        "l": 5,
+        "m": 5,
+        "rounds": 2,
+        "rules": 50,
+        "storeFacts": 51,
+        "top": 5
+      },
+      {
+        "conflicts": 40,
+        "falseAnn": "top",
+        "h": 10,
+        "k": 10,
+        "l": 10,
+        "m": 10,
+        "rounds": 2,
+        "rules": 100,
+        "storeFacts": 101,
+        "top": 10
+      },
+      {
+        "conflicts": 80,
+        "falseAnn": "top",
+        "h": 20,
+        "k": 20,
+        "l": 20,
+        "m": 20,
+        "rounds": 2,
+        "rules": 200,
+        "storeFacts": 201,
+        "top": 20
+      },
+      {
+        "conflicts": 160,
+        "falseAnn": "top",
+        "h": 40,
+        "k": 40,
+        "l": 40,
+        "m": 40,
+        "rounds": 2,
+        "rules": 400,
+        "storeFacts": 401,
+        "top": 40
+      }
+    ],
+    "residual_chain": [
+      {
+        "bot": 10,
+        "eliminated": 10,
+        "h": 3,
+        "l": 1,
+        "m": 2,
+        "top": 4,
+        "total": 20
+      }
+    ],
+    "residual_source": [
+      {
+        "eliminated": 665,
+        "partial": 2702,
+        "sampleDemand": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [
+              "s3"
+            ],
+            "pos": [
+              "s1",
+              "s2"
+            ]
+          }
+        },
+        "sampleResidual": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [
+              "s3"
+            ],
+            "pos": [
+              "s2"
+            ]
+          }
+        },
+        "sampleSupport": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s1"
+            ]
+          }
+        },
+        "total": 4032,
+        "unchanged": 665
+      }
+    ],
+    "truth_case": [
+      {
+        "falseBelowMixed": true,
+        "mixedBelowPositive": true,
+        "mixedBelowTrue": true,
+        "mixedStatus": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [
+              "s2"
+            ],
+            "pos": [
+              "s1"
+            ]
+          }
+        },
+        "negativeBelowUnknown": true,
+        "negativeStatus": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [
+              "s2"
+            ],
+            "pos": []
+          }
+        },
+        "positiveStatus": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s1"
+            ]
+          }
+        },
+        "unknownStatus": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": []
+          }
+        }
+      }
+    ],
+    "case_study": [
+      {
+        "approveAlice": "bot",
+        "approveBob": "h",
+        "denyAlice": "m",
+        "falseAnn": "m",
+        "reviewAlice": "m",
+        "rounds": 2,
+        "storeFacts": 9
+      }
+    ],
+    "portfolio_summary": [
+      {
+        "approveCount": 2,
+        "booleanConflicts": 3,
+        "denyCount": 3,
+        "falseAnn": "m",
+        "localizedConflicts": 3,
+        "reviewCount": 3,
+        "rounds": 3,
+        "storeFacts": 31
+      }
+    ],
+    "portfolio_rows": [
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "alice",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": true,
+        "conflictAnn": "m",
+        "deny": "m",
+        "review": "m"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "bob",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "h",
+        "conflict": false,
+        "conflictAnn": "bot",
+        "deny": "bot",
+        "review": "bot"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "carol",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": true,
+        "conflictAnn": "m",
+        "deny": "m",
+        "review": "m"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "diego",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": false,
+        "conflictAnn": "bot",
+        "deny": "bot",
+        "review": "bot"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "eva",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": true,
+        "conflictAnn": "l",
+        "deny": "bot",
+        "review": "l"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "frank",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": false,
+        "conflictAnn": "bot",
+        "deny": "m",
+        "review": "bot"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "grace",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "h",
+        "conflict": false,
+        "conflictAnn": "bot",
+        "deny": "bot",
+        "review": "bot"
+      },
+      {
+        "applicant": {
+          "label": "person",
+          "positional": [
+            "hugo",
+            1
+          ],
+          "named": {}
+        },
+        "approve": "bot",
+        "conflict": false,
+        "conflictAnn": "bot",
+        "deny": "bot",
+        "review": "bot"
+      }
+    ],
+    "portfolio_scale": [
+      {
+        "applicants": 8,
+        "approveCount": 2,
+        "blocks": 1,
+        "denyCount": 3,
+        "falseAnn": "m",
+        "localConflicts": 3,
+        "reviewCount": 3,
+        "rounds": 3,
+        "storeFacts": 31
+      },
+      {
+        "applicants": 16,
+        "approveCount": 4,
+        "blocks": 2,
+        "denyCount": 6,
+        "falseAnn": "m",
+        "localConflicts": 6,
+        "reviewCount": 6,
+        "rounds": 3,
+        "storeFacts": 61
+      },
+      {
+        "applicants": 32,
+        "approveCount": 8,
+        "blocks": 4,
+        "denyCount": 12,
+        "falseAnn": "m",
+        "localConflicts": 12,
+        "reviewCount": 12,
+        "rounds": 3,
+        "storeFacts": 121
+      },
+      {
+        "applicants": 64,
+        "approveCount": 16,
+        "blocks": 8,
+        "denyCount": 24,
+        "falseAnn": "m",
+        "localConflicts": 24,
+        "reviewCount": 24,
+        "rounds": 3,
+        "storeFacts": 241
+      }
+    ],
+    "iris_summary": [
+      {
+        "baselineApprove": 4,
+        "baselineConflict": 6,
+        "baselineReject": 7,
+        "baselineUndecided": 0,
+        "falseAnn": "m",
+        "rounds": 4,
+        "sraApprove": 4,
+        "sraApproveReview": 2,
+        "sraReject": 7,
+        "sraReview": 4,
+        "sraUndecided": 0,
+        "storeFacts": 93,
+        "total": 17
+      }
+    ],
+    "iris_rows": [
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 0,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "setosa"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 10,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "setosa"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 25,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "setosa"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 40,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "setosa"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 68,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "versicolor"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "conflict",
+        "conflictAnn": "m",
+        "id": 70,
+        "negAnn": "m",
+        "outcome": "review",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "versicolor"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "conflict",
+        "conflictAnn": "l",
+        "id": 77,
+        "negAnn": "m",
+        "outcome": "review",
+        "posAnn": "l",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "versicolor"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "conflict",
+        "conflictAnn": "m",
+        "id": 83,
+        "negAnn": "h",
+        "outcome": "review",
+        "posAnn": "m",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "versicolor"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 91,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "versicolor"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "approve",
+        "conflictAnn": "bot",
+        "id": 100,
+        "negAnn": "bot",
+        "outcome": "approve",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "bot",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "approve",
+        "conflictAnn": "bot",
+        "id": 109,
+        "negAnn": "bot",
+        "outcome": "approve",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "bot",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "conflict",
+        "conflictAnn": "l",
+        "id": 114,
+        "negAnn": "l",
+        "outcome": "approveReview",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "approve",
+        "conflictAnn": "bot",
+        "id": 118,
+        "negAnn": "bot",
+        "outcome": "approve",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "bot",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "reject",
+        "conflictAnn": "bot",
+        "id": 119,
+        "negAnn": "h",
+        "outcome": "reject",
+        "posAnn": "bot",
+        "rejectAnn": "m",
+        "reviewAnn": "bot",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "bot",
+        "baseline": "conflict",
+        "conflictAnn": "m",
+        "id": 127,
+        "negAnn": "m",
+        "outcome": "review",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "approve",
+        "conflictAnn": "bot",
+        "id": 141,
+        "negAnn": "bot",
+        "outcome": "approve",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "bot",
+        "species": "virginica"
+      },
+      {
+        "approveAnn": "m",
+        "baseline": "conflict",
+        "conflictAnn": "l",
+        "id": 149,
+        "negAnn": "l",
+        "outcome": "approveReview",
+        "posAnn": "h",
+        "rejectAnn": "bot",
+        "reviewAnn": "l",
+        "species": "virginica"
+      }
+    ],
+    "iris_baseline_species": [
+      {
+        "n": 4,
+        "outcome": "reject",
+        "species": "setosa"
+      },
+      {
+        "n": 3,
+        "outcome": "conflict",
+        "species": "versicolor"
+      },
+      {
+        "n": 2,
+        "outcome": "reject",
+        "species": "versicolor"
+      },
+      {
+        "n": 4,
+        "outcome": "approve",
+        "species": "virginica"
+      },
+      {
+        "n": 3,
+        "outcome": "conflict",
+        "species": "virginica"
+      },
+      {
+        "n": 1,
+        "outcome": "reject",
+        "species": "virginica"
+      }
+    ],
+    "iris_sra_species": [
+      {
+        "n": 4,
+        "outcome": "reject",
+        "species": "setosa"
+      },
+      {
+        "n": 3,
+        "outcome": "review",
+        "species": "versicolor"
+      },
+      {
+        "n": 2,
+        "outcome": "reject",
+        "species": "versicolor"
+      },
+      {
+        "n": 4,
+        "outcome": "approve",
+        "species": "virginica"
+      },
+      {
+        "n": 2,
+        "outcome": "approveReview",
+        "species": "virginica"
+      },
+      {
+        "n": 1,
+        "outcome": "review",
+        "species": "virginica"
+      },
+      {
+        "n": 1,
+        "outcome": "reject",
+        "species": "virginica"
+      }
+    ],
+    "indexing_rows": [
+      {
+        "chain": 10,
+        "facts": 54,
+        "indexedLoad": 63,
+        "indexedRounds": 10,
+        "naiveLoad": 162,
+        "naiveRounds": 10,
+        "noise": 0,
+        "sameStore": true
+      },
+      {
+        "chain": 10,
+        "facts": 104,
+        "indexedLoad": 63,
+        "indexedRounds": 10,
+        "naiveLoad": 312,
+        "naiveRounds": 10,
+        "noise": 50,
+        "sameStore": true
+      },
+      {
+        "chain": 10,
+        "facts": 154,
+        "indexedLoad": 63,
+        "indexedRounds": 10,
+        "naiveLoad": 462,
+        "naiveRounds": 10,
+        "noise": 100,
+        "sameStore": true
+      },
+      {
+        "chain": 10,
+        "facts": 254,
+        "indexedLoad": 63,
+        "indexedRounds": 10,
+        "naiveLoad": 762,
+        "naiveRounds": 10,
+        "noise": 200,
+        "sameStore": true
+      },
+      {
+        "chain": 10,
+        "facts": 454,
+        "indexedLoad": 63,
+        "indexedRounds": 10,
+        "naiveLoad": 1362,
+        "naiveRounds": 10,
+        "noise": 400,
+        "sameStore": true
+      }
+    ],
+    "adversarial_rows": [
+      {
+        "facts": 100,
+        "indexedLoad": 50,
+        "naiveLoad": 100,
+        "noise": 0,
+        "sameStore": true,
+        "valid": 50
+      },
+      {
+        "facts": 150,
+        "indexedLoad": 100,
+        "naiveLoad": 150,
+        "noise": 50,
+        "sameStore": true,
+        "valid": 50
+      },
+      {
+        "facts": 200,
+        "indexedLoad": 150,
+        "naiveLoad": 200,
+        "noise": 100,
+        "sameStore": true,
+        "valid": 50
+      },
+      {
+        "facts": 300,
+        "indexedLoad": 250,
+        "naiveLoad": 300,
+        "noise": 200,
+        "sameStore": true,
+        "valid": 50
+      }
+    ],
+    "rational_tree": [
+      {
+        "cyclicAnn": "h",
+        "nestedAnn": "l",
+        "rounds": 2,
+        "storeFacts": 2
+      }
+    ],
+    "rational_stress": [
+      {
+        "falseAnn": "bot",
+        "name": "simpleCycle",
+        "primaryAnn": "h",
+        "rounds": 2,
+        "secondaryAnn": "m",
+        "storeFacts": 2
+      },
+      {
+        "falseAnn": "bot",
+        "name": "mutualCycle",
+        "primaryAnn": "h",
+        "rounds": 2,
+        "secondaryAnn": "m",
+        "storeFacts": 2
+      },
+      {
+        "falseAnn": "m",
+        "name": "cyclicConflict",
+        "primaryAnn": "h",
+        "rounds": 2,
+        "secondaryAnn": "m",
+        "storeFacts": 3
+      }
+    ]
+  },
+  "baseline": {
+    "summary": [
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SUMMARY",
+        "total": 17,
+        "approve": 4,
+        "conflict": 6,
+        "reject": 7,
+        "undecided": 0
+      }
+    ],
+    "species": [
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "setosa",
+        "outcome": "reject",
+        "n": 4
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "versicolor",
+        "outcome": "conflict",
+        "n": 3
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "versicolor",
+        "outcome": "reject",
+        "n": 2
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "virginica",
+        "outcome": "approve",
+        "n": 4
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "virginica",
+        "outcome": "conflict",
+        "n": 3
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_SPECIES",
+        "species": "virginica",
+        "outcome": "reject",
+        "n": 1
+      }
+    ],
+    "rows": [
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 0,
+        "species": "setosa",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 10,
+        "species": "setosa",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 25,
+        "species": "setosa",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 40,
+        "species": "setosa",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 68,
+        "species": "versicolor",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 70,
+        "species": "versicolor",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 77,
+        "species": "versicolor",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 83,
+        "species": "versicolor",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 91,
+        "species": "versicolor",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 100,
+        "species": "virginica",
+        "outcome": "approve",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 109,
+        "species": "virginica",
+        "outcome": "approve",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 114,
+        "species": "virginica",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 118,
+        "species": "virginica",
+        "outcome": "approve",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 119,
+        "species": "virginica",
+        "outcome": "reject",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 127,
+        "species": "virginica",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 141,
+        "species": "virginica",
+        "outcome": "approve",
+        "conflict": "clear"
+      },
+      {
+        "tag": "EXPORT_IRIS_BASELINE_ROW",
+        "id": 149,
+        "species": "virginica",
+        "outcome": "conflict",
+        "conflict": "conflict"
+      }
+    ]
+  }
+}

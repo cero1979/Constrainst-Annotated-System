@@ -1,0 +1,4 @@
+name,rounds,storeFacts,primaryAnn,secondaryAnn,falseAnn
+simpleCycle,2,2,h,m,bot
+mutualCycle,2,2,h,m,bot
+cyclicConflict,2,3,h,m,m

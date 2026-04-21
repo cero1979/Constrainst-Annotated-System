@@ -1,0 +1,9 @@
+applicant,conflict,conflictAnn,approve,review,deny
+person(alice 1),True,m,bot,m,m
+person(bob 1),False,bot,h,bot,bot
+person(carol 1),True,m,bot,m,m
+person(diego 1),False,bot,bot,bot,bot
+person(eva 1),True,l,bot,l,bot
+person(frank 1),False,bot,bot,bot,m
+person(grace 1),False,bot,h,bot,bot
+person(hugo 1),False,bot,bot,bot,bot

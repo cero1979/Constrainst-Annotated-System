@@ -1,0 +1,2060 @@
+\documentclass[11pt,twoside,leqno]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amsfonts,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\pgfplotsset{compat=1.17}
+
+\linespread{1.03}
+\setlength{\parskip}{0.25em}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}[definition]{Example}
+\newtheorem{assumption}[definition]{Assumption}
+
+\theoremstyle{plain}
+\newtheorem{theorem}[definition]{Theorem}
+\newtheorem{lemma}[definition]{Lemma}
+\newtheorem{proposition}[definition]{Proposition}
+\newtheorem{corollary}[definition]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\HB}{\mathsf{HB}}
+\newcommand{\HBS}{\mathsf{HB}^{\pm}}
+\newcommand{\HU}{\mathsf{HU}}
+\newcommand{\RT}{\mathsf{RT}}
+\newcommand{\CT}{\mathsf{CT}}
+\newcommand{\Sub}{\mathsf{Sub}}
+\newcommand{\vars}{\mathsf{vars}}
+\newcommand{\lfp}{\mathsf{lfp}}
+\newcommand{\mgu}{\mathsf{mgu}_{\RT}}
+\newcommand{\Sol}{\mathsf{Sol}}
+\newcommand{\lek}{\le_k}
+\newcommand{\vek}{\vee_k}
+\newcommand{\wek}{\wedge_k}
+\newcommand{\botk}{\bot_k}
+\newcommand{\topk}{\top_k}
+\newcommand{\letruth}{\le_t}
+\newcommand{\vetruth}{\vee_t}
+\newcommand{\wetruth}{\wedge_t}
+\newcommand{\bottruth}{\bot_t}
+\newcommand{\toptruth}{\top_t}
+\newcommand{\bneg}{\neg_B}
+\newcommand{\stat}{\mathsf{stat}}
+\newcommand{\ominusk}{\mathbin{\ominus_k}}
+\newcommand{\falseatom}{\mathsf{false}}
+\newcommand{\poslit}[1]{#1^{+}}
+\newcommand{\neglit}[1]{#1^{-}}
+\newcommand{\compl}[1]{\overline{#1}}
+\newcommand{\PG}{P_\Gamma}
+\newcommand{\TG}{T_\Gamma}
+\newcommand{\IC}{\mathsf{ic}}
+\newcommand{\LIC}{\mathsf{lic}}
+
+\title{Residual Annotated Herbrand Constraint Systems:\\
+Co-Heyting Propagation, Rational Trees, and Graded Inconsistency}
+\author{Carlos Ramirez Ovalle\\
+Pontificia Universidad Javeriana--Cali\\
+\texttt{carlosovalle@javerianacali.edu.co}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We introduce \emph{Residual Annotated Herbrand Constraint Systems} (SRA), a constraint-based framework for reasoning over Herbrand domains and template-bounded rational-tree fragments in the presence of graded, incomplete, and inconsistent information. The central algebraic device is a residual subtraction in the knowledge lattice of a finite distributive bilattice: the residual annotation $\mu\ominusk\rho$ is the least additional information that must be added to $\rho$ in order to cover $\mu$. The truth order of the bilattice is used to interpret the status of unsigned atoms from positive and explicitly negative evidence. Together, these two orders support residual support reduction, truth-status queries, and an inflationary propagation semantics for Horn programs. The evaluation now includes both the Mozart/Oz prototype and a small executable crisp baseline on an external slice of Fisher's iris dataset.
+
+The framework has four main parts. It works over a signed Herbrand base, proves least-fixpoint equivalence for a finite annotated Horn fragment with persistent stores, refines inconsistency into local conflict atoms plus a global aggregate, and lifts propagation to rational-tree fragments under explicit finiteness conditions. A Mozart/Oz prototype illustrates graded inconsistency, localized conflict, indexing, and the shared-data comparison.
+
+The formal results are stated for a positive finite core, where the main invariants reduce to standard lattice-theoretic arguments. The rational-tree extension is treated separately and comes with explicit finiteness assumptions.
+\end{abstract}
+
+\medskip
+\noindent\textbf{Keywords.} Annotated logic programming, bilattices, co-Heyting subtraction, constraint logic programming, rational trees, paraconsistent reasoning, fixpoint semantics, Mozart/Oz.
+
+\section{Introduction}
+
+Constraint Logic Programming (CLP) treats computation as the progressive refinement of a constraint store under a chosen constraint theory \cite{JaffarLassez1987,JaffarMaher1994,MarriottStuckey1998}. This view is robust when constraints are crisp and inconsistency means failure. Many reasoning tasks, however, require more structure. A fact may be supported by a source with limited reliability, contradicted by another source, valid only in a temporal interval, or associated with a provenance trace. In such situations, it is often not enough to ask whether an atom is derivable. One also wants to know how much informational support it has, how contradictory that support is, and whether useful reasoning can continue after a conflict is detected.
+
+Annotated and many-valued logic programming already provide a rich semantic foundation for such questions. Bilattices give two interacting orders, one for truth and one for knowledge, and have been used to model incomplete and inconsistent information \cite{Belnap1977,Ginsberg1988,Fitting1991,ArieliAvron1996}. Generalized Annotated Logic Programming (GAP) showed how lattice-valued annotations can be attached to atoms and propagated through rules \cite{KiferSubrahmanian1992}. In parallel, constraint-based approaches such as CLP, Concurrent Constraint Programming, Constraint Handling Rules, and annotated constraint logic programming have studied execution as local propagation over stores \cite{Saraswat1993,Fruhwirth1996,Fruhwirth1998,SneyersVanWeertSchrijversDeKoninck2010}.
+
+The present paper is positioned at the intersection of these lines. Its aim is not to claim that annotations, bilattices, fixpoint semantics, or constraint stores are new in isolation. They are not. The contribution is narrower and more specific: we develop a residual propagation account for annotated Herbrand constraints in which contradiction is quantified internally, propagation is store-based, the annotation update used by reduction is determined canonically by a co-Heyting-style subtraction in the knowledge order, and the truth order gives a bilattice status semantics to signed evidence.
+
+The central operation is
+\[
+\mu\ominusk\rho
+:=
+\bigwedge\nolimits_k
+\{\,\gamma\mid \mu\lek \rho\vek\gamma\,\}.
+\]
+Intuitively, $\mu\ominusk\rho$ is the least residual information still needed after the support $\rho$ has already been accumulated. If $\rho$ already covers $\mu$, then the residual is $\botk$. Thus the operation behaves like a subtraction of knowledge. This leads to a residual support-reduction rule: confronting a negative demand for $A$ at level $\mu$ with positive support for $A$ at level $\rho$ does not blindly erase the literal, but leaves exactly the uncovered residual demand. Classical elimination is recovered as the special case in which the residual is bottom.
+
+The residual is not meant to be evaluated only on chains. Chains are useful for exposition, but they often reduce residual behavior to an erase-or-keep pattern. The paper therefore also uses a non-linear source bilattice $\mathcal{P}(S)\times\mathcal{P}(S)$, where a demand supported by sources $\{s_1,s_2\}$ and already covered by $\{s_1\}$ leaves the genuine residual source $\{s_2\}$. This is the intended partial-coverage behavior of $\ominusk$.
+
+For the executable Horn fragment, the paper separates two operators that are often conflated. The immediate consequence operator $\TG$ computes the new support obtained from the rules at a given interpretation. A constraint store, however, is persistent: it accumulates information. Its operational update is therefore
+\[
+\PG(I):= I\vek \TG(I).
+\]
+This distinction makes the correspondence theorem precise: operational saturation computes the least fixpoint of $\TG$ because the least fixpoint of the inflationary operator $\PG$ is the least pre-fixpoint, hence the least fixpoint, of $\TG$.
+
+\paragraph{Contributions.}
+\begin{itemize}[leftmargin=2em]
+\item We define residual annotated Herbrand constraint systems over a signed Herbrand base $\HBS$, making explicit negation and contradiction part of the object language.
+\item We use both bilattice orders: $\ominusk$ is a co-Heyting-style subtraction in the knowledge lattice, while the truth order interprets unsigned atom status from signed evidence and supports status comparisons that are not reducible to knowledge-order comparisons alone.
+\item We define an inflationary operational propagation operator for annotated Horn stores and prove its equivalence with least-fixpoint semantics in finite ground fragments.
+\item We internalize inconsistency through both local conflict atoms and a global atom $\falseatom$ whose annotation aggregates contradictory support.
+\item We extend the framework to template-bounded rational-tree fragments using $\RT$-unification and state soundness and termination under explicit finite-variant assumptions.
+\item We report a Mozart/Oz prototype that exercises graded inconsistency, rational terms, indexed propagation, and a shared external-data comparison against a crisp baseline.
+\end{itemize}
+
+\paragraph{Scope.}
+The strongest theorems in this article are for finite annotated ground Horn programs over finite distributive bilattices. The rational-tree extension is formulated as a lifted operational layer and is proved sound modulo rational-tree unification, with termination claims restricted to template-bounded or otherwise finitely generated fragments. This restriction is intentional: unrestricted rational-tree unification can generate infinitely many relevant atoms, and no honest termination theorem should hide that fact.
+
+\section{Algebraic Background}
+
+\subsection{Bilattice annotations}
+
+Let $B$ be a finite distributive bilattice with a knowledge lattice
+\[
+(B,\lek,\wek,\vek,\botk,\topk),
+\]
+and a truth lattice
+\[
+(B,\letruth,\wetruth,\vetruth,\bottruth,\toptruth).
+\]
+The knowledge order $\lek$ compares informational content. Its meet $\wek$ combines information that must be jointly available, and its join $\vek$ accumulates alternative supports for the same fact. The truth order $\letruth$ compares truth tendency: moving upward in $\letruth$ means becoming more true and less false. We assume a bilattice negation $\bneg$ that preserves the knowledge order and reverses the truth order, as in Belnap-style and product bilattices.
+
+\begin{definition}[Annotation algebra]
+An \emph{annotation algebra} for SRA is a finite distributive bilattice
+\[
+K_B=(B,\lek,\wek,\vek,\botk,\topk,\letruth,\wetruth,\vetruth,\bottruth,\toptruth,\bneg).
+\]
+Elements of $B$ are called annotations. Knowledge operations drive residual subtraction and store propagation; truth operations give the semantic reading of signed information as true, false, both, or underdetermined evidence.
+\end{definition}
+
+\begin{remark}
+The fixpoint and termination proofs below use the knowledge order because stores accumulate information. The truth order is nevertheless part of the framework: it is used to interpret the status of unsigned atoms from signed evidence, and it determines how explicit negative evidence is reflected back into the truth status of the underlying atom. Thus SRA is not merely a lattice-valued Horn system with bilattice terminology; its annotations are bilattice values, with $\lek$ controlling support growth and $\letruth$ controlling truth comparison.
+\end{remark}
+Figure~\ref{fig:belnap-orders} gives the canonical picture behind this separation of roles.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.45\linewidth}
+\centering
+\begin{tikzpicture}[node distance=12mm,>=Latex]
+\node (bot) {$\bot_k$};
+\node[above left=of bot] (t) {$t$};
+\node[above right=of bot] (f) {$f$};
+\node[above=of $(t)!0.5!(f)$] (top) {$\top_k$};
+\draw[->] (bot) -- (t);
+\draw[->] (bot) -- (f);
+\draw[->] (t) -- (top);
+\draw[->] (f) -- (top);
+\node[below=5mm of bot] {\small knowledge order};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.45\linewidth}
+\centering
+\begin{tikzpicture}[node distance=12mm,>=Latex]
+\node (f) {$\bot_t$};
+\node[above left=of f] (top) {$\top_k$};
+\node[above right=of f] (bot) {$\bot_k$};
+\node[above=of $(top)!0.5!(bot)$] (t) {$\top_t$};
+\draw[->] (f) -- (top);
+\draw[->] (f) -- (bot);
+\draw[->] (top) -- (t);
+\draw[->] (bot) -- (t);
+\node[below=5mm of f] {\small truth order};
+\end{tikzpicture}
+\end{minipage}
+\caption{Canonical dual-order intuition on Belnap's four values. SRA uses the same bilattice value space with two distinct roles: the knowledge order accumulates support, while the truth order compares resulting statuses.}
+\label{fig:belnap-orders}
+\end{figure}
+
+\begin{proposition}[Truth-order comparisons are not reducible to knowledge-order comparisons]\label{prop:truth-not-knowledge}
+In the source bilattice over $S=\{s_1,s_2\}$, let
+\[
+x=(\{s_1\},\{s_2\}),
+\qquad
+y=(\{s_1\},\varnothing).
+\]
+Then
+\[
+x\letruth y,
+\]
+but
+\[
+x\not\lek y.
+\]
+Consequently, truth-status comparisons cannot in general be replaced by knowledge-order comparisons on the same values.
+\end{proposition}
+
+\begin{proof}
+For the truth order on the source bilattice, $x\letruth y$ means $x.\mathit{pos}\subseteq y.\mathit{pos}$ and $y.\mathit{neg}\subseteq x.\mathit{neg}$. Both hold because $\{s_1\}\subseteq\{s_1\}$ and $\varnothing\subseteq\{s_2\}$. For the knowledge order, $x\lek y$ would require $\{s_2\}\subseteq\varnothing$, which fails.
+\end{proof}
+
+\begin{remark}
+This is why the paper treats the two bilattice orders as complementary rather than redundant. Propagation and saturation are knowledge-monotone, but status queries and downstream decisions use the truth order because the truth order can distinguish mixed, negative, and positive statuses that are invisible to a knowledge-only comparison.
+\end{remark}
+
+\subsection{Residual subtraction}
+
+\begin{definition}[Knowledge residual subtraction]\label{def:residual-subtraction}
+For $\mu,\rho\in B$, define
+\[
+\mu \ominusk \rho
+:=
+\bigwedge\nolimits_k
+\{\,\gamma\in B \mid \mu \lek \rho\vek\gamma\,\}.
+\]
+\end{definition}
+
+\begin{proposition}[Residual characterization]\label{prop:residual-characterization}
+For all $\mu,\rho,\gamma\in B$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\mu\lek \rho\vek(\mu\ominusk\rho)$;
+\item if $\mu\lek \rho\vek\gamma$, then $\mu\ominusk\rho\lek\gamma$;
+\item $\mu\ominusk\rho=\botk$ whenever $\mu\lek\rho$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let
+\[
+M_{\mu,\rho}=\{\,\gamma\in B\mid \mu\lek\rho\vek\gamma\,\}.
+\]
+The set is nonempty because $\topk\in M_{\mu,\rho}$. Since $B$ is finite and distributive,
+\[
+\rho\vek\bigwedge\nolimits_k M_{\mu,\rho}
+=
+\bigwedge\nolimits_k\{\,\rho\vek\gamma\mid \gamma\in M_{\mu,\rho}\,\}.
+\]
+Every element on the right is above $\mu$, hence the meet is above $\mu$. This proves (i). If $\gamma$ satisfies $\mu\lek\rho\vek\gamma$, then $\gamma\in M_{\mu,\rho}$, and the meet of $M_{\mu,\rho}$ is below $\gamma$, proving (ii). For (iii), if $\mu\lek\rho$, then $\botk\in M_{\mu,\rho}$; since $\botk$ is least, the meet is $\botk$.
+\end{proof}
+
+\begin{remark}[Co-Heyting reading]
+In a finite distributive lattice, the operation of Definition~\ref{def:residual-subtraction} is the dual of Heyting implication: it is the least difference that must be joined to $\rho$ to cover $\mu$. The article uses this operation not as an external scoring heuristic, but as the algebraically forced residual update for support reduction.
+\end{remark}
+
+\begin{proposition}[Residual laws]\label{prop:residual-laws}
+For all $\mu,\mu',\rho,\rho'\in B$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item if $\mu\lek\mu'$, then $\mu\ominusk\rho\lek \mu'\ominusk\rho$;
+\item if $\rho\lek\rho'$, then $\mu\ominusk\rho'\lek \mu\ominusk\rho$;
+\item $\mu\ominusk\botk=\mu$;
+\item $\mu\ominusk\topk=\botk$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), any annotation that covers $\mu'$ over $\rho$ also covers $\mu$ over $\rho$, so the least residual for $\mu$ is below the least residual for $\mu'$. For (ii), if $\rho\lek\rho'$, then every $\gamma$ satisfying $\mu\lek\rho\vek\gamma$ also satisfies $\mu\lek\rho'\vek\gamma$, so the least residual under the larger support $\rho'$ is below the one under $\rho$. For (iii), the defining set becomes $\{\gamma\mid \mu\lek\gamma\}$, whose meet is $\mu$. For (iv), $\topk\vek\gamma=\topk$, so $\botk$ is already a witness and the least witness is $\botk$.
+\end{proof}
+
+\begin{corollary}[Residual decreases with accumulated support]\label{cor:residual-decrease}
+During a monotone propagation process, the residual demand associated with a fixed target annotation cannot increase as support for its complement accumulates.
+\end{corollary}
+
+\begin{proof}
+This is Proposition~\ref{prop:residual-laws}(ii) applied to the increasing support sequence.
+\end{proof}
+
+\subsection{A non-linear source bilattice}
+
+The residual operation is most informative on non-linear lattices. Chains are useful for presentation, but they understate the point: if a support level in a chain does not cover a demand, the residual often remains the original demand. To make partial residuals explicit, consider a finite set of evidence sources $S$ and the product bilattice
+\[
+B_S=\mathcal{P}(S)\times\mathcal{P}(S).
+\]
+An element $(P,N)$ records positive-source and negative-source evidence. The knowledge order is componentwise inclusion,
+\[
+(P,N)\lek(P',N')
+\quad\text{iff}\quad
+P\subseteq P'\text{ and }N\subseteq N',
+\]
+while the truth order is
+\[
+(P,N)\letruth(P',N')
+\quad\text{iff}\quad
+P\subseteq P'\text{ and }N'\subseteq N.
+\]
+Knowledge join accumulates evidence by union in both components. Truth negation swaps the components:
+\[
+\bneg(P,N)=(N,P).
+\]
+
+\begin{proposition}[Source-bilattice residual]\label{prop:source-residual}
+In $B_S$, knowledge residual subtraction is componentwise set difference:
+\[
+(P,N)\ominusk(P_\rho,N_\rho)
+=
+(P\setminus P_\rho,\;N\setminus N_\rho).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\gamma=(P_\gamma,N_\gamma)$. The condition
+\[
+(P,N)\lek(P_\rho,N_\rho)\vek\gamma
+\]
+is equivalent to
+\[
+P\subseteq P_\rho\cup P_\gamma
+\qquad\text{and}\qquad
+N\subseteq N_\rho\cup N_\gamma.
+\]
+The least such $P_\gamma$ is $P\setminus P_\rho$, and the least such $N_\gamma$ is $N\setminus N_\rho$. Hence the pair of differences is the least residual.
+\end{proof}
+
+\begin{example}
+Let $S=\{s_1,s_2,s_3\}$, demand $\mu=(\{s_1,s_2\},\{s_3\})$, and support $\rho=(\{s_1\},\varnothing)$. Then
+\[
+\mu\ominusk\rho=(\{s_2\},\{s_3\}).
+\]
+This is neither $\botk$ nor the original demand. It is the genuine uncovered part of the evidence. This example is the non-linear behavior that a chain cannot adequately exhibit.
+\end{example}
+Figure~\ref{fig:source-residual-local} shows the local knowledge-order geometry of this reconstruction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=18mm,>=Latex]
+\node[draw,rounded corners,align=center] (rho) {$\rho$\\$(\{s_1\},\varnothing)$};
+\node[draw,rounded corners,align=center,right=32mm of rho] (delta) {$\delta=\mu\ominusk\rho$\\$(\{s_2\},\{s_3\})$};
+\node[draw,rounded corners,align=center,above=18mm of $(rho)!0.5!(delta)$] (mu) {$\mu$\\$(\{s_1,s_2\},\{s_3\})$};
+\draw[->] (rho) -- (mu);
+\draw[->] (delta) -- (mu);
+\draw[dashed,->] ($(rho.north)!0.5!(delta.north)$) -- node[right,align=left] {\small $\rho\vee_k\delta=\mu$\\[-0.2ex]\small residual reconstruction} (mu.south);
+\end{tikzpicture}
+\caption{Local knowledge-order picture of the source-bilattice residual. The support $\rho$ discharges exactly the $s_1$ component of the demand; the residual keeps the uncovered positive source $s_2$ and the uncovered negative component $s_3$.}
+\label{fig:source-residual-local}
+\end{figure}
+
+\section{Signed Herbrand Constraints}
+
+\subsection{Signed Herbrand base}
+
+Let $\Sigma$ be a first-order signature. We write $\HU_\Sigma$ for the Herbrand universe and $\HB_\Sigma$ for the Herbrand base.
+
+\begin{definition}[Signed Herbrand base]\label{def:signed-base}
+For every atom $A\in\HB_\Sigma$, introduce two signed atoms:
+\[
+\poslit{A}
+\qquad\text{and}\qquad
+\neglit{A}.
+\]
+The signed Herbrand base is
+\[
+\HBS_\Sigma:=\{\,\poslit{A},\neglit{A}\mid A\in\HB_\Sigma\,\}.
+\]
+The complement operation is defined by
+\[
+\compl{\poslit{A}}=\neglit{A},
+\qquad
+\compl{\neglit{A}}=\poslit{A}.
+\]
+\end{definition}
+
+\begin{definition}[Annotated signed atom]
+An \emph{annotated signed atom} is a pair $(L:\lambda)$, where $L\in\HBS_\Sigma$ and $\lambda\in B$.
+\end{definition}
+
+\begin{remark}
+Using $\HBS_\Sigma$ avoids an ambiguity common in informal presentations of explicit negation. The expressions $A$ and $\sim A$ are not treated as meta-level assertions; they are represented uniformly as signed atoms. This is essential when contradiction is measured rather than treated as immediate collapse.
+\end{remark}
+
+\begin{definition}[Unsigned bilattice status]\label{def:unsigned-status}
+Given an interpretation $I:\HBS_\Sigma\to B$, the bilattice truth status of an unsigned atom $A$ is
+\[
+\stat_I(A)
+:=
+I(\poslit{A})\vek \bneg I(\neglit{A}).
+\]
+\end{definition}
+
+\begin{remark}
+Definition~\ref{def:unsigned-status} is where the two bilattice orders meet operationally. The join is the knowledge join: independent positive and negative evidence are accumulated rather than resolved destructively. The negation $\bneg$ is the bilattice truth negation: support for $\neglit{A}$ is read as false evidence for $A$. Once $\stat_I(A)$ is computed, queries may compare statuses in the truth order $\letruth$.
+\end{remark}
+Figure~\ref{fig:status-pipeline} summarizes this operational pipeline.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\scriptsize,
+    evidence/.style={draw,rounded corners,fill=black!3,inner sep=4pt},
+    op/.style={draw,circle,inner sep=1.2pt,minimum size=8mm},
+    status/.style={draw,rounded corners,fill=black!6,inner sep=5pt,align=center}
+]
+\node[evidence] (pos) at (0,1.15) {$I(\poslit{A})$};
+\node[evidence] (neg) at (0,-1.15) {$I(\neglit{A})$};
+\node[draw=none,anchor=east] at (-0.55,1.15) {\scriptsize positive evidence};
+\node[draw=none,anchor=east] at (-0.55,-1.15) {\scriptsize explicit negative evidence};
+\node[op] (flip) at (2.5,-1.15) {$\bneg$};
+\node[op] (join) at (5.1,0) {$\vee_k$};
+\node[status] (stat) at (7.5,0) {$\stat_I(A)$};
+\node[draw=none,align=left,anchor=west,text width=17mm] (queries) at (9.45,0)
+  {compare or query\\[-1pt]in $\letruth$};
+
+\draw[->] (neg) -- (flip);
+\draw[->] (flip) -- node[below,font=\scriptsize] {false evidence for $A$} (join);
+\draw[->] (pos) -- node[above,font=\scriptsize] {knowledge support} (join);
+\draw[->] (join) -- node[above,font=\scriptsize] {unsigned status} (stat);
+\draw[->] (stat) -- (queries);
+\end{tikzpicture}
+\caption{Operational reading of unsigned status. Signed positive evidence flows directly to the knowledge join, while explicit negative evidence is first transformed by bilattice negation and only then compared through the truth order.}
+\label{fig:status-pipeline}
+\end{figure}
+
+\subsection{Residual annotated Herbrand constraint systems}
+
+\begin{definition}[Residual annotated Herbrand constraint system]\label{def:sra-system}
+A \emph{Residual Annotated Herbrand Constraint System} is a tuple
+\[
+\mathcal{S}=(\Sigma,\RT_\Sigma,K_B,\CT,C),
+\]
+where:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item $\Sigma$ is a first-order signature;
+\item $\RT_\Sigma$ is the rational-tree universe generated by $\Sigma$;
+\item $K_B$ is a finite distributive bilattice of annotations;
+\item $\CT$ contains rational-tree equality together with the annotated deductive rules of the system;
+\item $C$ is the class of admissible annotated constraints over signed atoms.
+\end{enumerate}
+\end{definition}
+
+\begin{remark}
+For the ground results, $\RT_\Sigma$ can be replaced by the ordinary Herbrand universe. The rational-tree component becomes operationally significant in the lifted fragment, where rule instances are generated by unification without occurs check.
+\end{remark}
+
+\subsection{Store satisfaction and entailment}
+
+The word ``constraint'' is used in the CLP sense: a store denotes a set of admissible interpretations, and propagation is sound when it preserves that set up to the information explicitly added by the program rules. We make this reading explicit because the annotated layer should not be confused with an informal collection of labels.
+
+\begin{definition}[Annotated store satisfaction]\label{def:store-satisfaction}
+Let $\Delta$ be a finite set of annotated signed atoms. An interpretation $I:\HBS_\Sigma\to B$ satisfies $\Delta$, written $I\models\Delta$, when
+\[
+\lambda\lek I(L)
+\qquad\text{for every }(L:\lambda)\in\Delta.
+\]
+The solution set of $\Delta$ is
+\[
+\Sol(\Delta):=\{\,I\mid I\models\Delta\,\}.
+\]
+\end{definition}
+
+\begin{definition}[Annotated entailment]\label{def:annotated-entailment}
+For an annotated signed atom $(L:\lambda)$, define
+\[
+\Delta\models_{\mathsf{SRA}}(L:\lambda)
+\quad\text{iff}\quad
+\forall I\in\Sol(\Delta),\ \lambda\lek I(L).
+\]
+For rational-tree stores, the same definition is read modulo $\RT$-equality: signed atoms identified by $\RT$ must receive the same annotation.
+\end{definition}
+
+\begin{proposition}[Normalization preserves solutions]\label{prop:norm-preserves-solutions}
+For every finite store $\Delta$,
+\[
+\Sol(\Delta)=\Sol(\mathsf{norm}(\Delta)).
+\]
+\end{proposition}
+
+\begin{proof}
+For each signed atom $L$, normalization replaces all constraints $(L:\lambda_i)$ by the single constraint $(L:\bigvee_i\lambda_i)$. In a lattice, $\lambda_i\lek I(L)$ for every $i$ iff $\bigvee_i\lambda_i\lek I(L)$. Thus the satisfying interpretations are unchanged.
+\end{proof}
+
+\section{Residual Support Reduction}
+
+\subsection{Clause-level residual reduction}
+
+Classical resolution removes a complementary pair of literals. In annotated reasoning, support may only partially cover a demand. The rule below therefore performs a residual reduction: it erases the complementary pair only when the residual annotation is $\botk$.
+
+\begin{definition}[Residual support reduction]\label{def:residual-resolution}
+Let
+\[
+(\compl{L}:\mu)\vee D_1
+\qquad\text{and}\qquad
+(L:\rho)\vee D_2
+\]
+be annotated clauses over signed atoms. Their \emph{residual reduct} on $L$ is
+\[
+(\compl{L}:\mu\ominusk\rho)\vee D_1\vee D_2.
+\]
+If $\mu\ominusk\rho=\botk$, the residual literal $(\compl{L}:\botk)$ may be removed by bottom normalization.
+\end{definition}
+
+\begin{proposition}[Classical resolution as a limiting case]\label{prop:classical-limit}
+If $\mu\lek\rho$, residual support reduction reduces, after bottom normalization, to the classical removal of the complementary pair.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:residual-characterization}(iii), $\mu\ominusk\rho=\botk$. Bottom-normalized clauses omit literals with annotation $\botk$, so the residual literal disappears and the reduct becomes $D_1\vee D_2$.
+\end{proof}
+
+\begin{remark}
+This is the first point where the present framework differs from ordinary resolution and from many annotated calculi. The residual literal records exactly the part of the informational demand not covered by the complementary support. Thus the rule is conservative: it agrees with classical resolution when coverage is complete and preserves residual information otherwise.
+\end{remark}
+
+\begin{remark}[Why we say reduction rather than resolution]
+The operation above is intentionally named a \emph{reduction}. Classical resolution usually carries stronger proof-theoretic expectations than are needed here. What SRA requires is the weaker and more precise property captured below: the complementary support removes exactly the covered part of a demand and leaves the least uncovered remainder. The paper therefore avoids overstating the rule by presenting it as a residual support reduction rather than as a full replacement for classical resolution.
+\end{remark}
+
+\begin{definition}[Bottom-normalized residual closure]\label{def:bottom-normalized-closure}
+A clause is \emph{bottom-normalized} when no literal annotated by $\botk$ occurs in it. Residual support reduction is always followed by bottom normalization.
+\end{definition}
+
+\begin{definition}[Coverage semantics for annotated clauses]\label{def:clause-semantics}
+For an annotated clause
+\[
+C=(L_1:\lambda_1)\vee\cdots\vee(L_n:\lambda_n),
+\]
+write $I\models C$ when
+\[
+\lambda_i\lek I(L_i)
+\qquad\text{for at least one }i.
+\]
+A set of clauses is satisfied when every clause in the set is satisfied.
+\end{definition}
+
+\begin{theorem}[Soundness of residual support reduction]\label{thm:residual-resolution-sound}
+Let
+\[
+C_1=(\compl{L}:\mu)\vee D_1,
+\qquad
+C_2=(L:\rho)\vee D_2,
+\]
+and let
+\[
+R=(\compl{L}:\mu\ominusk\rho)\vee D_1\vee D_2
+\]
+be their residual reduct. If $I\models C_1$ and $I\models C_2$, then $I\models R$.
+\end{theorem}
+
+\begin{proof}
+If $I$ satisfies some literal in $D_1$ or $D_2$, then it satisfies $R$ immediately. Otherwise, satisfaction of $C_1$ implies $\mu\lek I(\compl{L})$. Since $\mu\ominusk\rho\lek\mu$ because $\mu$ itself is a witness in Definition~\ref{def:residual-subtraction}, we have
+\[
+\mu\ominusk\rho\lek I(\compl{L}).
+\]
+Therefore $I$ satisfies the residual literal in $R$.
+\end{proof}
+
+\begin{remark}
+The theorem gives the basic preservation property under coverage semantics. By itself this soundness statement is intentionally weak: the reduct is easier to satisfy than the original demand because the residual annotation is below the original annotation. The nontrivial role of the complementary support is captured by the reconstruction and minimality results below. Together they show that the reduction is not an arbitrary weakening, but the least weakening justified by the support $\rho$.
+\end{remark}
+
+\begin{lemma}[Residual reconstruction]\label{lem:residual-reconstruction}
+Let $\delta=\mu\ominusk\rho$. If an interpretation $I$ satisfies
+\[
+\rho\lek I(L)
+\qquad\text{and}\qquad
+\delta\lek I(\compl{L}),
+\]
+then the original demand is covered by the combined positive and residual support:
+\[
+\mu\lek I(L)\vek I(\compl{L}).
+\]
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:residual-characterization}(i),
+\[
+\mu\lek \rho\vek\delta.
+\]
+Using $\rho\lek I(L)$, $\delta\lek I(\compl{L})$, and monotonicity of $\vek$, we obtain
+\[
+\rho\vek\delta\lek I(L)\vek I(\compl{L}).
+\]
+Hence $\mu\lek I(L)\vek I(\compl{L})$.
+\end{proof}
+
+\begin{proposition}[Residual preservation invariant]\label{prop:residual-invariant}
+Let a demand $(\compl{L}:\mu)$ be reduced against accumulated support $(L:\rho)$ by residual support reduction, and let $\delta=\mu\ominusk\rho$. Then $\delta$ is the least annotation such that $\rho$ together with $\delta$ reconstructs the original demand:
+\[
+\mu\lek \rho\vek\delta.
+\]
+Consequently, residual support reduction preserves exactly the uncovered part of the demand; it neither discards unsupported information nor adds more residual demand than necessary.
+\end{proposition}
+
+\begin{proof}
+Existence of such a $\delta$ follows from Proposition~\ref{prop:residual-characterization}(i). Minimality follows from Proposition~\ref{prop:residual-characterization}(ii): whenever an annotation $\gamma$ satisfies $\mu\lek\rho\vek\gamma$, one has $\delta\lek\gamma$. The operational point is that the calculus never invents an arbitrary residual demand. It preserves the minimum information needed to reconstruct the original demand from the already accumulated support.
+\end{proof}
+
+\begin{corollary}[No residual over-approximation]\label{cor:no-overapprox}
+If residual support reduction produces $(\compl{L}:\delta)$ from a demand $(\compl{L}:\mu)$ and support $(L:\rho)$, then any smaller annotation than $\delta$ would fail to cover $\mu$ together with $\rho$.
+\end{corollary}
+
+\begin{proof}
+Suppose $\eta\lek\delta$ and $\eta\neq\delta$. If $\mu\lek\rho\vek\eta$, then by minimality of $\delta$ we would have $\delta\lek\eta$, contradicting $\eta\neq\delta$ in the finite antisymmetric order.
+\end{proof}
+
+\begin{definition}[Erase/keep complementary update]\label{def:erase-keep}
+For comparison, define the residual-free complementary update
+\[
+\mathsf{ek}(\mu,\rho)
+:=
+\begin{cases}
+\botk,&\text{if }\mu\lek\rho,\\
+\mu,&\text{otherwise.}
+\end{cases}
+\]
+This is the strongest update available to calculi that can only erase a covered demand or keep it unchanged.
+\end{definition}
+
+\begin{proposition}[Separation from erase/keep updates]\label{prop:separation-erase-keep}
+In the source bilattice over $S=\{s_1,s_2,s_3\}$, there exist $\mu$ and $\rho$ such that
+\[
+\mu\ominusk\rho\notin\{\botk,\mu\}.
+\]
+Hence $\ominusk$ cannot be simulated by the erase/keep update of Definition~\ref{def:erase-keep} on non-linear bilattices.
+\end{proposition}
+
+\begin{proof}
+Take
+\[
+\mu=(\{s_1,s_2\},\{s_3\}),
+\qquad
+\rho=(\{s_1\},\varnothing).
+\]
+By Proposition~\ref{prop:source-residual},
+\[
+\mu\ominusk\rho=(\{s_2\},\{s_3\}).
+\]
+This value is non-bottom and strictly below $\mu$ in the knowledge order, so it is neither $\botk$ nor $\mu$.
+\end{proof}
+
+\begin{remark}
+Proposition~\ref{prop:separation-erase-keep} is the formal part of the external comparison that later reappears empirically in the source-bilattice benchmark. It does not claim that no other framework can encode SRA. It shows the narrower and more precise point the paper actually needs: once a competing account is restricted to erase-or-keep complementary updates, it cannot reproduce the partial residual behavior that motivates SRA.
+\end{remark}
+
+\subsection{Horn propagation}
+
+For executable propagation we use Horn rules over signed atoms.
+
+\begin{definition}[Annotated Horn rule]\label{def:horn-rule}
+An \emph{annotated Horn rule} is an expression
+\[
+r:\ (H:\alpha)\leftarrow (L_1:\beta_1),\dots,(L_m:\beta_m),
+\]
+where $H,L_i\in\HBS_\Sigma$ and $\alpha,\beta_i\in B$. Facts are rules with empty body.
+\end{definition}
+
+\begin{definition}[Interpretation]\label{def:interpretation}
+An \emph{annotated interpretation} is a function
+\[
+I:\HBS_\Sigma\to B.
+\]
+Interpretations are ordered pointwise by $\lek$.
+\end{definition}
+
+\begin{definition}[Immediate support]\label{def:immediate-support}
+For a rule
+\[
+r:\ (H:\alpha)\leftarrow (L_1:\beta_1),\dots,(L_m:\beta_m)
+\]
+and an interpretation $I$, define
+\[
+\mathsf{supp}_r(I)
+:=
+\begin{cases}
+\alpha\wek I(L_1)\wek\cdots\wek I(L_m),
+&\text{if }\beta_i\lek I(L_i)\text{ for every }i,\\[0.6ex]
+\botk,
+&\text{otherwise.}
+\end{cases}
+\]
+For facts, the empty meet is $\topk$, so the support of $(H:\alpha)\leftarrow$ is $\alpha$.
+\end{definition}
+
+\begin{definition}[Immediate consequence operator]\label{def:T}
+For a finite ground annotated Horn program $\Gamma$, define
+\[
+\TG(I)(H)
+:=
+\bigvee\nolimits_k
+\{\,\mathsf{supp}_r(I)\mid r\in\Gamma\text{ has head }H\,\}.
+\]
+\end{definition}
+
+\begin{remark}[Why the fixpoint proofs are compact]
+The finite ground fragment deliberately excludes the sources of non-monotonicity that make general logic-programming semantics difficult: default negation, destructive store updates, and infinite generation of new atoms. Bodies are positive, annotation accumulation is by lattice joins, and rule support is computed by monotone meets once guards are enabled. The proofs below are therefore short because the operational model has been aligned with the algebraic structure, not because a more complex proof has been omitted.
+\end{remark}
+
+\begin{lemma}[Monotonicity]\label{lem:T-monotone}
+$\TG$ is monotone.
+\end{lemma}
+
+\begin{proof}
+If $I\lek J$, every guard enabled under $I$ remains enabled under $J$, and monotonicity of $\wek$ gives $\mathsf{supp}_r(I)\lek\mathsf{supp}_r(J)$ for every rule. Taking headwise joins preserves the inequality.
+\end{proof}
+
+\section{Persistent Store Propagation}
+
+\subsection{The inflationary propagation operator}
+
+A constraint store is persistent: propagation adds information, it does not forget previously accumulated support. Therefore the executable operator is not merely $\TG$ but its inflationary closure.
+
+\begin{definition}[Inflationary propagation operator]\label{def:P}
+For a program $\Gamma$, define
+\[
+\PG(I):=I\vek\TG(I),
+\]
+where the join is taken pointwise.
+\end{definition}
+
+\begin{lemma}[Fixpoints of $\PG$ and pre-fixpoints of $\TG$]\label{lem:P-prefix}
+For every interpretation $I$,
+\[
+\PG(I)=I
+\quad\text{iff}\quad
+\TG(I)\lek I.
+\]
+\end{lemma}
+
+\begin{proof}
+By definition, $\PG(I)=I\vek\TG(I)$. This equals $I$ exactly when $\TG(I)\lek I$.
+\end{proof}
+
+\begin{theorem}[Least propagation fixpoint]\label{thm:P-lfp}
+Let $\Gamma$ be a finite ground annotated Horn program over a finite annotation lattice. Then
+\[
+\lfp(\PG)=\lfp(\TG).
+\]
+\end{theorem}
+
+\begin{proof}
+Every fixpoint of $\TG$ is a fixpoint of $\PG$. Conversely, by Lemma~\ref{lem:P-prefix}, every fixpoint of $\PG$ is a pre-fixpoint of $\TG$. By the Knaster--Tarski theorem, $\lfp(\TG)$ is the meet of all pre-fixpoints of $\TG$. Hence $\lfp(\TG)\lek\lfp(\PG)$. Since $\lfp(\TG)$ is itself a fixpoint of $\PG$, minimality of $\lfp(\PG)$ gives $\lfp(\PG)\lek\lfp(\TG)$. Therefore the two coincide.
+\end{proof}
+
+\subsection{Operational stores}
+
+\begin{definition}[Fact store and extraction]\label{def:store-extraction}
+A fact store $\Delta$ is a finite set of annotated signed atoms. Its extracted interpretation is
+\[
+I_\Delta(L)
+:=
+\bigvee\nolimits_k
+\{\,\lambda\mid (L:\lambda)\in\Delta\,\},
+\]
+with empty join $\botk$.
+\end{definition}
+
+\begin{definition}[Store normalization]\label{def:store-normalization2}
+The normalization $\mathsf{norm}(\Delta)$ replaces all facts with the same signed atom $L$ by the single fact
+\[
+(L:\bigvee\nolimits_k\{\lambda\mid (L:\lambda)\in\Delta\}),
+\]
+omitting facts whose annotation is $\botk$.
+\end{definition}
+
+\begin{definition}[One round of store propagation]\label{def:store-prop}
+Let $\Delta^{(0)}=\varnothing$. Given $\Delta^{(n)}$, form $\widehat{\Delta}^{(n+1)}$ by adjoining to $\Delta^{(n)}$ every fact
+\[
+(H:\mathsf{supp}_r(I_{\Delta^{(n)}}))
+\]
+such that $r\in\Gamma$ has head $H$ and $\mathsf{supp}_r(I_{\Delta^{(n)}})\neq\botk$. Then set
+\[
+\Delta^{(n+1)}=\mathsf{norm}(\widehat{\Delta}^{(n+1)}).
+\]
+\end{definition}
+
+\begin{lemma}[One-step correspondence]\label{lem:one-step-corrected}
+For every $n\ge 0$,
+\[
+I_{\Delta^{(n+1)}}=\PG(I_{\Delta^{(n)}}).
+\]
+\end{lemma}
+
+\begin{proof}
+By construction, $\widehat{\Delta}^{(n+1)}$ contains all previous facts from $\Delta^{(n)}$ and all one-step supports generated by $\Gamma$ from $I_{\Delta^{(n)}}$. Normalization joins previous and new support headwise. Hence the extracted interpretation is precisely
+\[
+I_{\Delta^{(n)}}\vek\TG(I_{\Delta^{(n)}})=\PG(I_{\Delta^{(n)}}).
+\]
+\end{proof}
+
+\begin{theorem}[Operational saturation computes the least fixpoint]\label{thm:saturation-lfp}
+If $\Gamma$ is finite and ground and $B$ is finite, then the sequence $(I_{\Delta^{(n)}})_{n\ge0}$ stabilizes after finitely many steps at $\lfp(\TG)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:one-step-corrected}, the sequence is the Kleene iteration of $\PG$ from the bottom interpretation. Since $\PG$ is monotone and inflationary over the finite product lattice $B^{\HBS_\Gamma}$, the sequence stabilizes at $\lfp(\PG)$. By Theorem~\ref{thm:P-lfp}, $\lfp(\PG)=\lfp(\TG)$.
+\end{proof}
+
+\begin{definition}[Knowledge height]\label{def:height}
+The height $\mathrm{ht}_k(B)$ is the maximum length of a strictly increasing chain in $(B,\lek)$.
+\end{definition}
+
+\begin{theorem}[Finite convergence bound]\label{thm:finite-bound}
+Let $\Gamma$ be finite and ground, let $\HBS_\Gamma$ be the finite set of signed atoms occurring in $\Gamma$, and let $B$ be finite. Then operational saturation stabilizes after at most
+\[
+|\HBS_\Gamma|\cdot(\mathrm{ht}_k(B)-1)
+\]
+strict store-increase rounds.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:one-step-corrected}, each non-stable round applies the inflationary operator $\PG$. Therefore at least one component of the extracted interpretation strictly increases. For a fixed signed atom, its annotation can strictly increase at most $\mathrm{ht}_k(B)-1$ times. There are $|\HBS_\Gamma|$ relevant components, so the total number of strict component increases is bounded by the displayed product. Once no component can strictly increase, the store is stable.
+\end{proof}
+
+\begin{corollary}[Effective computability]\label{cor:effective}
+In the finite ground fragment, $\lfp(\TG)$ is computable by iterated store propagation.
+\end{corollary}
+
+\begin{proof}
+Theorem~\ref{thm:finite-bound} gives finite stabilization, and Theorem~\ref{thm:saturation-lfp} identifies the stable store with $\lfp(\TG)$.
+\end{proof}
+
+\section{Graded Inconsistency}
+
+\subsection{Internalizing contradiction}
+
+\begin{definition}[Integrity extension]\label{def:integrity-extension}
+Let $\falseatom$ be a distinguished integrity atom. For every unsigned atom $A$ occurring in $\Gamma$, add the integrity rule
+\[
+r_A:\ (\falseatom:\topk)
+\leftarrow
+(\poslit{A}:\botk),(\neglit{A}:\botk).
+\]
+The resulting program is denoted $\Gamma^{\IC}$.
+\end{definition}
+
+\begin{proposition}[Degree of contradiction]\label{prop:degree-contradiction}
+For every atom $A$, if $I(\poslit{A})=\lambda$ and $I(\neglit{A})=\rho$, then the integrity rule for $A$ contributes
+\[
+\lambda\wek\rho
+\]
+to $T_{\Gamma^{\IC}}(I)(\falseatom)$.
+\end{proposition}
+
+\begin{proof}
+Both guards are $\botk$, hence they are always enabled when any support is available. The rule support is
+\[
+\topk\wek I(\poslit{A})\wek I(\neglit{A})
+=\lambda\wek\rho.
+\]
+\end{proof}
+
+\begin{definition}[Localized integrity extension]\label{def:localized-integrity}
+For every unsigned atom $A$ occurring in $\Gamma$, introduce a fresh integrity atom $\mathsf{conflict}(A)$ and add the rules
+\[
+(\mathsf{conflict}(A):\topk)\leftarrow(\poslit{A}:\botk),(\neglit{A}:\botk)
+\]
+and
+\[
+(\falseatom:\topk)\leftarrow(\mathsf{conflict}(A):\botk).
+\]
+The resulting program is denoted $\Gamma^{\LIC}$.
+\end{definition}
+
+\begin{proposition}[Localized contradiction degree]\label{prop:local-conflict-degree}
+For every atom $A$, if $I(\poslit{A})=\lambda$ and $I(\neglit{A})=\rho$, then the localized integrity rule for $A$ contributes
+\[
+\lambda\wek\rho
+\]
+to $T_{\Gamma^{\LIC}}(I)(\mathsf{conflict}(A))$.
+\end{proposition}
+
+\begin{proof}
+The proof is identical to Proposition~\ref{prop:degree-contradiction}: both guards are $\botk$, so the enabled support is
+\[
+\topk\wek I(\poslit{A})\wek I(\neglit{A})=\lambda\wek\rho.
+\]
+\end{proof}
+
+\begin{proposition}[Global contradiction as an aggregate of local conflicts]\label{prop:false-as-join}
+Let $I$ be a fixpoint of $T_{\Gamma^{\LIC}}$. Then
+\[
+I(\falseatom)
+=
+\bigvee\nolimits_k\{\,I(\mathsf{conflict}(A)) \mid A\text{ occurs in }\Gamma\,\}.
+\]
+In particular, if $I(\poslit{A})=\lambda_A$ and $I(\neglit{A})=\rho_A$ for each $A$, then
+\[
+I(\falseatom)
+=
+\bigvee\nolimits_k\{\,\lambda_A\wek\rho_A \mid A\text{ occurs in }\Gamma\,\}.
+\]
+\end{proposition}
+
+\begin{proof}
+In $\Gamma^{\LIC}$, the only rules whose head is $\falseatom$ are the aggregation rules
+\[
+(\falseatom:\topk)\leftarrow(\mathsf{conflict}(A):\botk).
+\]
+At a fixpoint, the contribution of each such rule is exactly $I(\mathsf{conflict}(A))$, and headwise joining yields the displayed equation. The second formula follows by Proposition~\ref{prop:local-conflict-degree}.
+\end{proof}
+
+\begin{remark}
+The localized layer refines rather than replaces the global one. The atom $\falseatom$ remains useful as a single global inconsistency summary, but Proposition~\ref{prop:false-as-join} shows that it can be decomposed into per-atom conflict facts. This addresses the common objection that a single global contradiction atom is too coarse for applications that need to know \emph{where} the conflict occurred.
+\end{remark}
+
+\begin{definition}[Fixpoint consistency]\label{def:fixpoint-consistency}
+$\Gamma$ is \emph{fixpoint-consistent} when
+\[
+\lfp(T_{\Gamma^{\IC}})(\falseatom)=\botk.
+\]
+Otherwise it is \emph{fixpoint-inconsistent}, and the value $\lfp(T_{\Gamma^{\IC}})(\falseatom)$ is its global contradiction degree.
+\end{definition}
+
+\begin{remark}
+This definition deliberately differs from explosive inconsistency. A contradiction does not make every fact derivable. It produces a measurable fact, $\falseatom$, whose annotation records the amount of jointly supported conflict.
+\end{remark}
+
+\begin{remark}[Status of explicit negation]
+The signed base should be read as an explicit paraconsistent representation, not as a claim that a full proof theory of strong negation is derived for free. Positive and negative signed atoms are independent pieces of information. They become contradictory only through the integrity extension, which is why the conflict degree is controllable and non-explosive.
+\end{remark}
+
+\begin{corollary}[Store realization of graded inconsistency]\label{thm:graded-inconsistency-operational-complete}
+Assume $\Gamma$ is finite and ground and $B$ is finite. If
+\[
+\lfp(T_{\Gamma^{\IC}})(\falseatom)\neq\botk,
+\]
+then operational saturation of $\Gamma^{\IC}$ derives a fact $(\falseatom:\lambda)$ with $\lambda\neq\botk$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:saturation-lfp} to $\Gamma^{\IC}$. The stable operational interpretation equals $\lfp(T_{\Gamma^{\IC}})$. If the value of $\falseatom$ in that least fixpoint is non-bottom, then the normalized stable store contains a corresponding non-bottom annotation for $\falseatom$.
+\end{proof}
+
+\begin{remark}
+This corollary is intentionally modest. It is an immediate store-realization consequence of the saturation theorem, not a standalone refutation-completeness result in the classical sense. Its role is to make explicit that every non-bottom contradiction degree present in the least fixpoint is eventually materialized as a store fact by saturation.
+\end{remark}
+
+\begin{corollary}[Non-explosive contradiction]\label{cor:nonexplosive}
+Deriving $(\falseatom:\lambda)$ does not by itself entail arbitrary signed atoms. Additional atoms are derived only through explicit rules in $\Gamma^{\IC}$.
+\end{corollary}
+
+\begin{proof}
+The immediate consequence operator derives annotations headwise from program rules. The integrity extension only adds rules whose head is $\falseatom$. Thus contradiction contributes to $\falseatom$ unless the program itself contains rules that use $\falseatom$ as a body literal.
+\end{proof}
+
+\section{Rational Trees}
+
+\subsection{Structural equality}
+
+Rational trees are possibly infinite but regular terms. Operationally, they arise from unification without the occurs check, as in Prolog implementations and rational-tree CLP \cite{Colmerauer1982,JaffarMaher1994}.
+
+\begin{definition}[Rational-tree unification]\label{def:rt-unification}
+Let $s,t\in\RT_\Sigma$. A substitution $\theta$ is an $\RT$-unifier of $s$ and $t$ when $s\theta$ and $t\theta$ denote the same rational tree. If $\theta$ is most general with respect to rational-tree equality, we write
+\[
+\theta=\mgu(s,t).
+\]
+\end{definition}
+
+\begin{definition}[Lifted signed atoms]\label{def:lifted-atoms}
+A lifted signed atom has one of the forms
+\[
+\poslit{p(t_1,\dots,t_n)}
+\qquad\text{or}\qquad
+\neglit{p(t_1,\dots,t_n)},
+\]
+where each $t_i$ is a finite term possibly containing variables. Ground instances may denote rational trees after substitution.
+\end{definition}
+
+\subsection{Lifted propagation modulo rational-tree equality}
+
+\begin{definition}[Lifted rule instance]\label{def:lifted-instance}
+Let
+\[
+r:\ (H:\alpha)\leftarrow(L_1:\beta_1),\dots,(L_m:\beta_m)
+\]
+be a lifted annotated rule. Given a store interpretation $I$, an \emph{RT-enabled instance} of $r$ is a rational substitution $\theta$ such that, for every body literal $L_i$, the signed atom $L_i\theta$ is defined modulo $\RT$ and
+\[
+\beta_i\lek I(L_i\theta).
+\]
+The support of this enabled instance is
+\[
+\alpha\wek I(L_1\theta)\wek\cdots\wek I(L_m\theta),
+\]
+and it contributes to the head $H\theta$.
+\end{definition}
+
+\begin{definition}[Lifted immediate consequence operator]\label{def:lifted-T}
+The lifted operator $T^\RT_\Gamma$ maps $I$ to the interpretation
+\[
+\begin{aligned}
+T^\RT_\Gamma(I)(K)
+=
+\bigvee\nolimits_k
+\{\, &\alpha\wek I(L_1\theta)\wek\cdots\wek I(L_m\theta)
+\\
+&\mid r,\theta\text{ form an RT-enabled instance and }H\theta=_{\RT}K\,\}.
+\end{aligned}
+\]
+\end{definition}
+
+\begin{proposition}[Well-defined lifted joins]\label{prop:lifted-well-defined}
+If $B$ is finite, then $T^\RT_\Gamma(I)(K)$ is well defined even when infinitely many $\RT$-enabled instances contribute to $K$.
+\end{proposition}
+
+\begin{proof}
+For a fixed $K$, the displayed set of supports is a subset of the finite lattice $B$. Every subset of a finite lattice has a join. Hence the coordinate value $T^\RT_\Gamma(I)(K)$ exists. The proposition establishes semantic well-definedness only; effective computation still requires a finite representation of the contributing instances.
+\end{proof}
+
+\begin{lemma}[Soundness modulo rational trees]\label{lem:rt-soundness}
+Every fact produced by lifted propagation from $\Gamma$ is entailed by $T^\RT_\Gamma$ modulo rational-tree equality.
+\end{lemma}
+
+\begin{proof}
+Each lifted propagation step is, by definition, generated from a rule instance whose body atoms are related to store atoms by $\RT$-unification. The substitution $\theta$ is sound in the rational-tree theory, so $H\theta$ is a valid $\RT$-instance of the rule head. The annotation attached to the derived fact is exactly the support used in Definition~\ref{def:lifted-T}. Therefore every operational step is included among the supports joined by $T^\RT_\Gamma$.
+\end{proof}
+
+\begin{lemma}[Substitution invariance]\label{lem:substitution-invariance}
+Let $L$ and $K$ be lifted signed atoms, and let
+\[
+\theta=\mgu(L,K).
+\]
+If a store contains $(K:\lambda)$ and a rule body requires $(L:\beta)$ with $\beta\lek\lambda$, then the matched body contributes $\lambda$ to the support of the instance obtained by applying $\theta$.
+\end{lemma}
+
+\begin{proof}
+Because $\theta$ is an $\RT$-most general unifier, $L\theta$ and $K\theta$ denote the same rational tree. The lifted semantics identifies atoms modulo rational-tree equality. Hence the store support for $K$ is available to the body literal $L$ under $\theta$. The guard $\beta\lek\lambda$ makes the instance enabled, and the support contribution is the matched annotation $\lambda$.
+\end{proof}
+
+\begin{proposition}[Lifted propagation is conservative over ground propagation]\label{prop:lifted-conservative}
+If a lifted program contains no variables, then $T^\RT_\Gamma$ coincides with the ground immediate consequence operator $\TG$, up to the identification of ground terms modulo rational-tree equality.
+\end{proposition}
+
+\begin{proof}
+When rules contain no variables, the only enabled substitutions are identities modulo $\RT$. Therefore the lifted support set in Definition~\ref{def:lifted-T} reduces to the set of ground rule supports used in Definition~\ref{def:T}.
+\end{proof}
+
+\begin{assumption}[Finite rational variant property]\label{ass:finite-rt}
+A lifted program $\Gamma$ satisfies the finite rational variant property when, for the initial store and the rules of $\Gamma$, propagation can generate only finitely many $\RT$-equivalence classes of signed atoms relevant to rule firing.
+\end{assumption}
+
+\begin{definition}[Finite quotient certificate]\label{def:finite-quotient-certificate}
+A \emph{finite quotient certificate} for a lifted program is a finite set $Q$ of $\RT$-equivalence classes of signed atoms such that:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item every initial fact belongs to $Q$;
+\item whenever a rule body can be matched using atoms from $Q$, every resulting head belongs to $Q$;
+\item complement and integrity atoms generated from members of $Q$ also belong to $Q$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Finite regular-template fragment]\label{def:template-bounded}
+Let $T\subseteq \RT_\Sigma$ be a finite set of regular terms. A lifted program $\Gamma$ is \emph{template-bounded by $T$} when:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item every ground term occurring in the initial store is $\RT$-equivalent to a member of $T$;
+\item for every rule of $\Gamma$ and every substitution $\theta$ that maps rule variables to members of $T$, every ground body term and every resulting head term in the instance $r\theta$ is $\RT$-equivalent to a member of $T$.
+\end{enumerate}
+\end{definition}
+
+\begin{definition}[Constructor-stable template fragment]\label{def:constructor-stable}
+Let $T$ be a finite set of regular terms. A lifted program is \emph{constructor-stable over $T$} when:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+\item every initial ground term is $\RT$-equivalent to a member of $T$;
+\item for every rule instance obtained by substituting variables with members of $T$, every ground body term is $\RT$-equivalent to a member of $T$;
+\item every head term produced by such an instance is either $\RT$-equivalent to one of its body terms or $\RT$-equivalent to a member of $T$.
+\end{enumerate}
+\end{definition}
+
+\begin{corollary}[Constructor-stable programs are template-bounded]\label{cor:constructor-stable}
+Every constructor-stable lifted program over a finite $T$ is template-bounded by $T$.
+\end{corollary}
+
+\begin{proof}
+Items (i) and (ii) of Definition~\ref{def:constructor-stable} are exactly item (i) and the body part of item (ii) of Definition~\ref{def:template-bounded}. Item (iii) ensures that the head of every $T$-instance also stays within $T$ up to $\RT$-equivalence. Therefore Definition~\ref{def:template-bounded} holds.
+\end{proof}
+
+\begin{proposition}[Template-bounded programs admit finite certificates]\label{prop:template-certificate}
+If $\Gamma$ is template-bounded by a finite set $T$, then $\Gamma$ has a finite quotient certificate.
+\end{proposition}
+
+\begin{proof}
+Let $\mathsf{Pred}_\Gamma$ be the finite set of predicate symbols occurring in $\Gamma$. Form the finite set of signed atoms obtained by instantiating each predicate position with terms from $T$, together with the distinguished integrity atom $\falseatom$. By Definition~\ref{def:template-bounded}(i), the initial store is included. By Definition~\ref{def:template-bounded}(ii), every one-step body match and every resulting head remain $\RT$-equivalent to an atom over $T$. Closure under complements and integrity atoms is immediate by construction. Therefore the resulting finite set is a quotient certificate in the sense of Definition~\ref{def:finite-quotient-certificate}.
+\end{proof}
+
+\begin{proposition}[Certificates imply finite variants]\label{prop:certificate-finite}
+If a lifted program has a finite quotient certificate $Q$, then it satisfies Assumption~\ref{ass:finite-rt}. Moreover, the condition is checkable by finite enumeration over $Q$ and the finite rule set.
+\end{proposition}
+
+\begin{proof}
+Condition (i) places the initial store in $Q$. Conditions (ii) and (iii) make $Q$ closed under all one-step propagation and integrity consequences. By induction over propagation rounds, no generated signed atom can leave $Q$. Since $Q$ is finite, only finitely many $\RT$-equivalence classes can be relevant. The final claim follows because rule matching among representatives of a finite $Q$ and a finite program requires only finitely many rational-tree unification checks.
+\end{proof}
+
+\begin{remark}
+The certificate formulation is intentionally operational. It gives an artifact-level way to justify finite lifted runs without pretending that unrestricted rational-tree programs terminate. Function-free programs, bounded-depth abstractions, and programs typed by a finite regular-tree quotient are all special cases.
+\end{remark}
+
+\begin{remark}[Why this matters for the prototype]
+The rational-tree benchmarks reported later in Table~\ref{tab:rt-stress} are all constructor-stable over an explicit finite template set: each benchmark uses a fixed finite set of cyclic templates such as $X=f(X)$, $Y=g(X,Y)$, or $C=\mathsf{cons}(a,C)$, and no rule creates new term shapes beyond those templates. By Corollary~\ref{cor:constructor-stable}, the finite-variant condition is therefore not merely postulated for the experiments; it is witnessed by a concrete syntactic fragment.
+\end{remark}
+
+\begin{theorem}[Termination of lifted propagation under finite variants]\label{thm:rt-termination}
+If $B$ is finite and $\Gamma$ satisfies Assumption~\ref{ass:finite-rt}, then lifted inflationary propagation modulo $\RT$ stabilizes after finitely many rounds. In particular, termination holds whenever $\Gamma$ has a finite quotient certificate.
+\end{theorem}
+
+\begin{proof}
+Under Assumption~\ref{ass:finite-rt}, propagation ranges over a finite quotient of signed atoms modulo rational-tree equality. The extracted interpretations therefore live in a finite product lattice. Since lifted propagation is inflationary and monotone, no component can increase more than the height of $B$ minus one. Hence the iteration stabilizes.
+\end{proof}
+
+\begin{remark}
+The theorem is intentionally conditional. Without a finite rational-variant condition, function symbols and cyclic terms may generate infinitely many relevant atoms. In that setting, one needs tabling, abstraction, widening, bounded-depth schemas, or another finiteness mechanism.
+\end{remark}
+
+\begin{remark}[What the rational-tree layer claims]
+The rational-tree layer should therefore be read as a fragment result. The paper proves sound lifted propagation modulo $\RT$ in general, and finite termination only for template-bounded or constructor-stable fragments. It does \emph{not} claim unrestricted termination or a complete general theory of arbitrary cyclic unification. This sharper boundary is intentional and matches the way the prototype benchmarks are chosen.
+\end{remark}
+
+\begin{algorithm}[t]
+\caption{Lifted indexed SRA propagation modulo $\RT$}
+\label{alg:lifted-indexed}
+\begin{algorithmic}[1]
+\State $\Delta \gets \varnothing$
+\Repeat
+  \State $\Delta_{\mathsf{old}}\gets \Delta$
+  \ForAll{rules $(H:\alpha)\leftarrow(L_1:\beta_1),\dots,(L_m:\beta_m)$}
+    \State retrieve candidate facts for each $L_i$ using predicate/arity indexing
+    \ForAll{$\RT$-unifiers $\theta$ satisfying the body guards}
+      \State $\lambda\gets \alpha\wek I_\Delta(L_1\theta)\wek\cdots\wek I_\Delta(L_m\theta)$
+      \If{$\lambda\neq\botk$ and $H\theta$ is ground modulo $\RT$}
+        \State add $(H\theta:\lambda)$ to $\Delta$
+      \EndIf
+    \EndFor
+  \EndFor
+  \State normalize $\Delta$ by headwise joins
+\Until{$\Delta=\Delta_{\mathsf{old}}$}
+\State \Return $\Delta$
+\end{algorithmic}
+\end{algorithm}
+
+\section{Examples}
+
+\subsection{Graded contradiction}
+
+Let the knowledge lattice be the chain
+\[
+\botk < \ell < m < h < \topk.
+\]
+Suppose a program derives
+\[
+(\poslit{p}:h),
+\qquad
+(\neglit{p}:m).
+\]
+The integrity rule contributes
+\[
+h\wek m=m
+\]
+to $\falseatom$. A Boolean system would merely report conflict. SRA preserves the degree: the contradiction exists at level $m$, not at level $h$ or $\topk$.
+
+\subsection{Residual demand}
+
+Assume a clause contains a negative demand $(\neglit{q}:h)$ and the store contains support $(\poslit{q}:m)$, with $m<h$. The residual is
+\[
+h\ominusk m.
+\]
+In a finite chain, this is $h$: the support $m$ is insufficient to cover the demand $h$. If the store later accumulates $(\poslit{q}:h)$, the residual becomes $\botk$ and the complementary demand disappears.
+
+\subsection{Partial residual in a source bilattice}
+
+The chain example is intentionally conservative. In the source bilattice over $S=\{s_1,s_2,s_3\}$, let
+\[
+\mu=(\{s_1,s_2\},\{s_3\}),
+\qquad
+\rho=(\{s_1\},\varnothing).
+\]
+Then
+\[
+\mu\ominusk\rho=(\{s_2\},\{s_3\}).
+\]
+The residual is partial: source $s_1$ has been discharged, while source $s_2$ and the negative component $s_3$ remain uncovered. This is the behavior that motivates using a distributive bilattice rather than restricting the implementation to total chains.
+
+\subsection{Truth status from signed evidence}
+
+Suppose the store contains positive evidence for a claim from source $s_1$ and explicit negative evidence from source $s_2$:
+\[
+I(\poslit{\mathsf{claim}})=(\{s_1\},\varnothing),
+\qquad
+I(\neglit{\mathsf{claim}})=(\{s_2\},\varnothing).
+\]
+The unsigned bilattice status is
+\[
+\stat_I(\mathsf{claim})
+=
+(\{s_1\},\varnothing)\vek\bneg(\{s_2\},\varnothing)
+=
+(\{s_1\},\{s_2\}).
+\]
+Thus the knowledge order accumulates the two pieces of evidence, while bilattice negation and the truth order make the result readable as both positively and negatively supported.
+
+\subsection{Rational tree}
+
+Let $X=f(X)$ be admitted by rational-tree equality. A lifted fact such as
+\[
+(\poslit{stream(X)}:h)
+\]
+can therefore describe an infinite regular stream. A rule
+\[
+(\poslit{cyclic(Y)}:m)\leftarrow(\poslit{stream(f(Y))}:h)
+\]
+may fire under an $\RT$-unifier that binds $Y$ to the cyclic rational term. The annotation propagated to $\poslit{cyclic(Y)}$ is $m\wek h=m$.
+
+\section{Prototype and Experimental Evaluation}
+
+We implemented a prototype of the ground and lifted fragments in Mozart/Oz. The prototype is not a kernel modification; it is a library-level solver that represents annotated facts, rules, finite lattices, rational Oz terms, and saturation procedures. This level is deliberate: before modifying the Mozart kernel, the semantic claims should be validated in an executable artifact with explicit stores and reproducible benchmark scripts.
+
+\subsection{Implementation architecture}
+
+The implementation is split into two modules. The ground module implements finite bilattice annotations, knowledge and truth operations, annotated facts and rules, headwise normalization, integrity-rule generation, residual subtraction, unsigned truth-status computation, and saturation. The lifted module adds explicit variables, rational-tree unification without occurs check, substitution application, naive matching, predicate/arity candidate filtering, and indexed saturation. Table~\ref{tab:architecture} summarizes the implementation responsibilities.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.2\linewidth}p{0.32\linewidth}p{0.24\linewidth}@{}}
+\toprule
+Component & Main responsibility & Semantic counterpart\\
+\midrule
+Bilattice algebra & $\lek,\letruth,\vek,\bneg,\ominusk$ & Annotation algebra\\
+Fact store & normalized annotated facts & Interpretation extraction\\
+Ground saturation & persistent propagation & $\PG(I)=I\vek\TG(I)$\\
+Truth-status query & signed evidence to status & $\stat_I(A)$\\
+Integrity layer & derive $\falseatom$ & graded inconsistency\\
+RT unifier & cyclic substitutions & $\RT$-enabled instances\\
+Indexing & candidate filtering & operational optimization\\
+\bottomrule
+\end{tabular}
+\caption{Prototype architecture and its semantic role.}
+\label{tab:architecture}
+\end{table}
+
+\subsection{Research questions}
+
+The experimental section is organized around eight research questions:
+\begin{enumerate}[label=(RQ\arabic*),leftmargin=2.8em]
+\item Does the residual operator eliminate exactly the cases where available support covers the demand, and does it produce genuine partial residuals on non-linear bilattices?
+\item Does SRA preserve distinctions among contradictions that a Boolean baseline collapses?
+\item Does graded inconsistency scale predictably as the number of conflicting atoms grows?
+\item In application-style scenarios ranging from a single decision to a small screening portfolio, can useful conclusions survive localized contradictions?
+\item On a modest external dataset slice with a separate executable crisp baseline, can SRA refine baseline conflicts into more useful operational categories?
+\item Does the prototype compute unsigned truth statuses using bilattice negation and the truth order?
+\item Can indexing reduce lifted propagation work without changing the saturated store, including under adversarial same-predicate noise?
+\item Can the prototype execute cyclic rational-tree facts consistently with the intended semantics?
+\end{enumerate}
+
+\subsection{Benchmark families}
+
+The benchmark suite contains thirteen families, shown in Table~\ref{tab:benchmarks}. Most benchmarks are synthetic, but each isolates one semantic or operational phenomenon. The new iris-slice benchmark complements these synthetic families with a modest external dataset and a shared executable baseline. Synthetic benchmarks are still appropriate at this stage because the goal is to validate the calculus and implementation invariants before claiming application-level performance.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{0.2\linewidth}p{0.32\linewidth}p{0.24\linewidth}@{}}
+\toprule
+Benchmark & Purpose & Main metric\\
+\midrule
+Chain residual matrix & all chain demand/support pairs & elimination distribution\\
+Source residual matrix & non-linear source bilattice & partial residual count\\
+Contradiction matrix & all pairs of annotation levels & conflict-grade distribution\\
+Contradiction scaling & increasing conflict families & stability and grade counts\\
+Bilattice truth status & signed source evidence & truth-status computation\\
+Eligibility case study & inconsistent decision support & non-explosive useful conclusions\\
+Portfolio screening case & eight-applicant decision portfolio & differentiated actions vs.\ conflict bucket\\
+Portfolio scaling case & replicated decision portfolio & local/global conflict scaling\\
+External iris slice & Fisher iris subset with crisp baseline & conflict-bucket refinement\\
+Lifted noise/indexing & irrelevant facts plus recursive rules & candidate-load reduction\\
+Adversarial indexing & same predicate/arity noise & index limitation analysis\\
+Rational-tree sanity & cyclic Oz terms & stable annotated store\\
+Rational-tree stress & simple, mutual, and conflicting cycles & cyclic propagation outcomes\\
+\bottomrule
+\end{tabular}
+\caption{Benchmark families used in the prototype evaluation.}
+\label{tab:benchmarks}
+\end{table}
+
+\subsection{Baselines and invariants}
+
+The contradiction experiments use a Boolean baseline that reports only whether a conflict exists. Formally, whenever both $\poslit{A}$ and $\neglit{A}$ are present with non-bottom support, the baseline returns \emph{conflict}; it does not retain the value $\lambda\wek\rho$. The SRA result is stronger when it preserves a nontrivial distribution of conflict grades and, in the localized extension, records which atom generated that conflict.
+
+The residual experiments use a residual-free baseline that either erases a complementary demand when $\mu\lek\rho$ or leaves the original demand $\mu$ unchanged. On chains, this baseline is already close to optimal because uncovered support usually remains unchanged. The source-bilattice benchmark is therefore the decisive residual test: SRA improves on erase/keep when $\ominusk$ returns a non-bottom value strictly below the original demand. Proposition~\ref{prop:separation-erase-keep} gives the formal version of this distinction; the benchmark measures its operational prevalence.
+
+The bilattice-status experiment checks that the implementation uses both orders of the bilattice. The knowledge order accumulates signed evidence through $\vek$, while truth negation maps support for $\neglit{A}$ into false evidence for $A$ before the resulting status is compared by $\letruth$. Proposition~\ref{prop:truth-not-knowledge} is the formal reason this matters: truth-order comparisons are not reducible to knowledge-order comparisons on the same values.
+
+The external comparison uses a separate crisp rule baseline implemented outside the Oz solver. It processes the same feature slice and threshold rules as the SRA benchmark, but collapses every contradiction to a single \emph{conflict} bucket and has no local conflict atoms, truth-status layer, or graded support. This is not presented as a surrogate for GAP, TACLP, or CHR. It is the smallest executable comparison that tests whether the additional SRA structure produces observably different outcomes on shared data.
+
+The lifted propagation experiments compare two evaluators:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item a naive evaluator that considers the full store as candidate facts for each body literal;
+\item an indexed evaluator that first filters candidates by predicate symbol and arity.
+\end{enumerate}
+The semantic invariant is that both evaluators must compute the same saturated store. Candidate load measures the number of fact candidates inspected during body matching. We report candidate load rather than wall-clock time because the current benchmarks are small enough that process startup and VM effects would dominate timing.
+
+\subsection{Execution protocol}
+
+The experiments are reproducible through the project Makefile:
+\[
+\texttt{make -C sra-mozart benchmarks}.
+\]
+The command compiles the Oz modules, executes the benchmark scripts, and runs the external Python baseline on the shared iris slice. The values reported below are the direct outputs of these artifact components.
+For a coarse local timing measurement, the consolidated suite can also be run as
+\[
+\texttt{/usr/bin/time -p ozengine sra-mozart/benchmarks/q2\_benchmark\_suite.ozf}.
+\]
+On the development machine used for this artifact, the current suite reported \texttt{real 7.73}, \texttt{user 6.79}, and \texttt{sys 0.85} seconds. We report this only as a reproducibility datum, not as a cross-platform performance claim.
+
+\subsection{Residual benchmarks}
+
+Before measuring contradiction, we first measure the residual operator itself. For each non-bottom demand $\mu\in\{\ell,m,h,\topk\}$ and each support $\rho\in\{\botk,\ell,m,h,\topk\}$, the prototype computes $\mu\ominusk\rho$ over the five-element chain. Table~\ref{tab:residual-results} reports the distribution.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+Pairs & Eliminated & $\botk$ & $\ell$ & $m$ & $h$ & $\topk$\\
+\midrule
+20 & 10 & 10 & 1 & 2 & 3 & 4\\
+\bottomrule
+\end{tabular}
+\caption{Residual subtraction over the five-element chain. Eliminated cases are exactly those where support already covers the demand.}
+\label{tab:residual-results}
+\end{table}
+
+The chain benchmark is useful but not sufficient: it shows elimination, not the main advantage of residual subtraction. We therefore run the same style of test over the source bilattice $\mathcal{P}(\{s_1,s_2,s_3\})\times\mathcal{P}(\{s_1,s_2,s_3\})$. The benchmark ranges over every non-bottom demand and every support value, for $63\times64=4032$ pairs. Table~\ref{tab:source-residual-results} reports the outcome.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrr}
+\toprule
+Pairs & Eliminated & Unchanged & Partial residual\\
+\midrule
+4032 & 665 & 665 & 2702\\
+\bottomrule
+\end{tabular}
+\caption{Residual subtraction over the non-linear source bilattice. A partial residual is non-bottom and strictly below the original demand.}
+\label{tab:source-residual-results}
+\end{table}
+
+The source-bilattice result closes the gap left by chains. In most cases, SRA does not merely erase or keep a demand. It removes exactly the evidence components already covered by the support. The prototype also checks the concrete case
+\[
+(\{s_1,s_2\},\{s_3\})\ominusk(\{s_1\},\varnothing)
+=
+(\{s_2\},\{s_3\}),
+\]
+which is the expected partial residual from Proposition~\ref{prop:source-residual}.
+Figure~\ref{fig:residual-comparison} makes the contrast explicit: partial residuals are absent in the chain benchmark and dominant in the source bilattice.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=12pt,
+    width=0.82\linewidth,
+    height=0.28\textheight,
+    ylabel={pairs},
+    symbolic x coords={eliminated,unchanged,partial},
+    xtick=data,
+    ymin=0,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=2},
+    nodes near coords,
+    nodes near coords align={vertical},
+]
+\addplot coordinates {(eliminated,10) (unchanged,10) (partial,0)};
+\addplot coordinates {(eliminated,665) (unchanged,665) (partial,2702)};
+\legend{chain,source bilattice}
+\end{axis}
+\end{tikzpicture}
+\caption{Residual behavior under the erase/keep lens. On the chain, all non-eliminated cases are unchanged; on the source bilattice, most cases are genuine partial residuals.}
+\label{fig:residual-comparison}
+\end{figure}
+
+\subsection{Contradiction matrix}
+
+The first experiment constructs all pairs of positive and negative annotations over the chain
+\[
+\botk < \ell < m < h < \topk.
+\]
+The Boolean baseline collapses every non-bottom conflict to the same value. SRA instead computes the grade $\lambda\wek\rho$ for each conflicting pair. Table~\ref{tab:matrix-results} shows the resulting distribution.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrrr}
+\toprule
+Experiment & Boolean result & $\ell$ & $m$ & $h$ & $\topk$\\
+\midrule
+Contradiction matrix & conflict & 7 & 5 & 3 & 1\\
+\bottomrule
+\end{tabular}
+\caption{SRA preserves the distribution of conflict grades in the full annotation matrix.}
+\label{tab:matrix-results}
+\end{table}
+
+The pattern is expected for a chain: lower conflict grades are more frequent because $\lambda\wek\rho$ is the minimum of the two supports. The important point is not the exact combinatorics but the loss incurred by Boolean collapse. Sixteen distinct conflicting pairs are reduced to one undifferentiated result by the baseline, whereas SRA preserves four levels of contradictory support.
+
+\subsection{Contradiction scaling}
+
+The second experiment scales the number of conflict groups. For each size parameter $k$, the program contains positive-only facts, negative-only facts, and four conflict classes whose grades are $\ell,m,h,\topk$. The integrity rules derive $\falseatom$ with the appropriate joined conflict support. Table~\ref{tab:scale-results} reports the result.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrrr}
+\toprule
+$k$ & Rules & Store facts & Rounds & Conflicts & $\ell$ & $m$ & $h$/$\topk$\\
+\midrule
+5  & 50  & 51  & 2 & 20  & 5  & 5  & 5/5\\
+10 & 100 & 101 & 2 & 40  & 10 & 10 & 10/10\\
+20 & 200 & 201 & 2 & 80  & 20 & 20 & 20/20\\
+40 & 400 & 401 & 2 & 160 & 40 & 40 & 40/40\\
+\bottomrule
+\end{tabular}
+\caption{Contradiction scaling with balanced conflict classes. In every row, $\falseatom$ reaches $\topk$ because at least one maximal conflict exists.}
+\label{tab:scale-results}
+\end{table}
+
+The result validates two expectations. First, the number of conflict facts scales linearly with the constructed conflict classes. Second, the number of propagation rounds remains stable because all base facts are available at the first round and all integrity consequences appear in the second.
+Figure~\ref{fig:contradiction-scaling} visualizes the grade-wise linear trend.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.82\linewidth,
+    height=0.28\textheight,
+    xlabel={$k$},
+    ylabel={conflict facts},
+    xmin=0,xmax=45,
+    ymin=0,ymax=170,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=4},
+    xtick={5,10,20,40},
+    ymajorgrids=true,
+]
+\addplot+[mark=*] coordinates {(5,5) (10,10) (20,20) (40,40)};
+\addplot+[mark=square*] coordinates {(5,5) (10,10) (20,20) (40,40)};
+\addplot+[mark=triangle*] coordinates {(5,5) (10,10) (20,20) (40,40)};
+\addplot+[mark=diamond*] coordinates {(5,5) (10,10) (20,20) (40,40)};
+\legend{$\ell$,$m$,$h$,$\topk$}
+\end{axis}
+\end{tikzpicture}
+\caption{Contradiction scaling by grade class. Each family grows linearly with the number of constructed conflict groups, while the number of rounds remains constant at 2.}
+\label{fig:contradiction-scaling}
+\end{figure}
+
+\subsection{Bilattice truth-status benchmark}
+
+The source-bilattice benchmark also checks that signed evidence is interpreted through both bilattice orders. The prototype evaluates four canonical cases for a single unsigned atom: no evidence, positive-only evidence, negative-only evidence, and mixed evidence. In the mixed case it computes
+\[
+\stat_I(\mathsf{claim})
+=
+(\{s_1\},\varnothing)\vek\bneg(\{s_2\},\varnothing)
+=
+(\{s_1\},\{s_2\}).
+\]
+Table~\ref{tab:truth-status} reports the prototype output.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lll}
+\toprule
+Case & Status & Example truth-order relation\\
+\midrule
+Unknown & $(\varnothing,\varnothing)$ & $(\varnothing,\{s_2\})\letruth(\varnothing,\varnothing)$\\
+Positive & $(\{s_1\},\varnothing)$ & $(\{s_1\},\{s_2\})\letruth(\{s_1\},\varnothing)$\\
+Negative & $(\varnothing,\{s_2\})$ & $\bottruth\letruth(\varnothing,\{s_2\})$\\
+Mixed & $(\{s_1\},\{s_2\})$ & $(\{s_1\},\{s_2\})\letruth\toptruth$\\
+\bottomrule
+\end{tabular}
+\caption{Truth-status computation in the source bilattice. The benchmark now covers the four canonical status patterns induced by signed evidence: unknown, positive, negative, and mixed.}
+\label{tab:truth-status}
+\end{table}
+
+This benchmark gives the truth order an explicit operational role. SRA uses $\lek$ to accumulate evidence and compute residuals, but it uses $\letruth$ to compare the resulting unsigned status. The mixed case is especially informative: it is neither a Boolean collapse nor a meta-level contradiction, but a bilattice value carrying positive and negative source components that remains strictly below the positive-only status in the truth order.
+The prototype output also confirms the expected local truth-order relations: the negative case lies below the unknown case, and the mixed case lies below the positive-only case. These are not redundant knowledge-order facts. In the source bilattice, positive-only evidence is knowledge-above mixed evidence but truth-above it for a different reason: not because it contains less information, but because it contains less false support.
+
+\subsection{Eligibility case study}
+
+To move beyond purely combinatorial examples, we include a small decision-support scenario. The store contains conflicting information about Alice's eligibility:
+\[
+\poslit{\mathsf{eligible}(\mathsf{alice})}:h,
+\qquad
+\neglit{\mathsf{eligible}(\mathsf{alice})}:m,
+\]
+weak verification for Alice, and high eligibility plus high verification for Bob. The policy rules approve an applicant only when both eligibility and verification are high; a negative eligibility report derives denial; a local conflict derives review. Table~\ref{tab:case-study} reports the saturated store values.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Case & Rounds & Store facts & $\falseatom$ & approve(Bob) & approve(Alice) & review/deny(Alice)\\
+\midrule
+Eligibility & 2 & 9 & $m$ & $h$ & $\botk$ & $m/m$\\
+\bottomrule
+\end{tabular}
+\caption{Application-style case study. The contradiction around Alice is preserved as review/deny evidence, while Bob's approval remains derivable.}
+\label{tab:case-study}
+\end{table}
+
+The case study illustrates non-explosive behavior operationally. The conflict about Alice does not erase Bob's independent approval, and it does not derive Alice's approval because the verification threshold is not met. Instead, the system derives graded review and denial evidence for Alice at level $m$.
+
+\subsection{Portfolio screening case study}\label{sec:portfolio-case}
+
+The next case scales the same decision pattern to an eight-applicant portfolio. It contains three localized contradictions (Alice, Carol, and Eva), two clean approvals (Bob and Grace), one clean denial (Frank), and two applicants below all decision thresholds (Diego and Hugo). Using the localized integrity extension $\Gamma^{\LIC}$, the program stabilizes in three rounds, produces a 31-fact store, and yields global contradiction degree $\falseatom:m$; the direct global extension $\Gamma^{\IC}$ yields the same global degree.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+Applicant & $\mathsf{conflict}$ & conflict degree & approve & review & deny & Boolean baseline\\
+\midrule
+Alice & yes & $m$ & $\botk$ & $m$ & $m$ & conflict\\
+Bob & no & $\botk$ & $h$ & $\botk$ & $\botk$ & consistent\\
+Carol & yes & $m$ & $\botk$ & $m$ & $m$ & conflict\\
+Diego & no & $\botk$ & $\botk$ & $\botk$ & $\botk$ & consistent\\
+Eva & yes & $\ell$ & $\botk$ & $\ell$ & $\botk$ & conflict\\
+Frank & no & $\botk$ & $\botk$ & $\botk$ & $m$ & consistent\\
+Grace & no & $\botk$ & $h$ & $\botk$ & $\botk$ & consistent\\
+Hugo & no & $\botk$ & $\botk$ & $\botk$ & $\botk$ & consistent\\
+\midrule
+Aggregate & 3 local conflicts & -- & 2 & 3 & 3 & 3 conflict buckets\\
+\bottomrule
+\end{tabular}
+\caption{Portfolio screening benchmark with localized conflict atoms. SRA keeps the three local conflicts visible while still deriving two unaffected approvals and one clean denial.}
+\label{tab:portfolio-case}
+\end{table}
+
+Compared with a Boolean conflict flag, Table~\ref{tab:portfolio-case} retains more structure. Alice and Carol derive review and denial at level $m$, Eva derives only a weaker review at level $\ell$, and Bob's and Grace's approvals remain unchanged in the same store. The localized integrity extension also materializes the affected applicants directly through local conflict atoms while preserving the same global contradiction degree $m$.
+
+\subsection{Portfolio scaling}
+
+To make the application evidence less anecdotal, we also replicate the eight-applicant portfolio pattern over $k\in\{1,2,4,8\}$ independent blocks. Each block contains the same mix of clean approvals, clean denials, low-information cases, and localized contradictions. Table~\ref{tab:portfolio-scale} reports the resulting aggregate counts.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+Blocks & Applicants & Local conflicts & Approvals & Reviews & Denials & $\falseatom$\\
+\midrule
+1 & 8  & 3  & 2  & 3  & 3  & $m$\\
+2 & 16 & 6  & 4  & 6  & 6  & $m$\\
+4 & 32 & 12 & 8  & 12 & 12 & $m$\\
+8 & 64 & 24 & 16 & 24 & 24 & $m$\\
+\bottomrule
+\end{tabular}
+\caption{Scaling the localized portfolio benchmark by independent blocks. The global contradiction degree stays at $m$ while local conflicts and decisions scale linearly.}
+\label{tab:portfolio-scale}
+\end{table}
+
+Table~\ref{tab:portfolio-scale} shows structural stability rather than raw performance. Approvals, reviews, denials, and localized conflicts scale linearly with the number of applicant blocks, while the global contradiction summary stays at $m$ because no block introduces a stronger contradiction than the original $m$/$\ell$ pattern. Figure~\ref{fig:portfolio-scaling} shows the same trend visually.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.82\linewidth,
+    height=0.28\textheight,
+    xlabel={applicants},
+    ylabel={count},
+    xmin=0,xmax=68,
+    ymin=0,ymax=26,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=4,font=\scriptsize},
+    xtick={8,16,32,64},
+    ymajorgrids=true,
+]
+\addplot+[mark=*] coordinates {(8,3) (16,6) (32,12) (64,24)};
+\addplot+[mark=square*] coordinates {(8,2) (16,4) (32,8) (64,16)};
+\addplot+[mark=triangle*] coordinates {(8,3) (16,6) (32,12) (64,24)};
+\addplot+[mark=diamond*] coordinates {(8,3) (16,6) (32,12) (64,24)};
+\legend{local conflicts,approvals,reviews,denials}
+\end{axis}
+\end{tikzpicture}
+\caption{Portfolio-scaling trends. Localized conflicts and downstream actions grow linearly with the number of applicants, while the global contradiction degree remains fixed at $m$.}
+\label{fig:portfolio-scaling}
+\end{figure}
+
+\subsection{External iris slice with executable crisp baseline}
+
+To move beyond author-constructed workloads, we add a modest external dataset slice taken from Fisher's iris measurements \cite{Fisher1936}. The artifact includes 17 specimens: four clear setosa examples, five versicolor specimens near the versicolor/virginica boundary, and eight virginica specimens ranging from clear to borderline. The shared task is binary: \emph{flag a specimen as virginica}. Both the SRA program and the external crisp baseline use the same three coarse heuristic sources:
+\begin{enumerate}[label=(\roman*),leftmargin=2.5em]
+\item petal width $\ge 1.8$ gives strong positive support for virginica,
+\item petal length $\ge 5.1$ gives medium positive support,
+\item sepal length $\ge 6.5$ gives weak positive support,
+\end{enumerate}
+and the corresponding negative heuristics
+\begin{enumerate}[label=(\roman*),leftmargin=2.5em,start=4]
+\item petal width $< 1.7$ gives strong negative support,
+\item petal length $< 5.1$ gives medium negative support,
+\item sepal length $< 6.0$ gives weak negative support.
+\end{enumerate}
+The task is not tuned for botanical accuracy; it is meant to produce a realistic ambiguous band on real measurements and test whether SRA can refine what a crisp baseline reports only as \emph{conflict}.
+
+The SRA program derives signed facts for $\mathsf{virginica}(x)$ and $\neg\mathsf{virginica}(x)$ from these sources, adds localized integrity rules, derives \texttt{approveVirginica} when the two strongest positive sources agree, derives \texttt{rejectVirginica} when the two strongest negative sources agree, and derives \texttt{reviewVirginica} from a local conflict atom. The external baseline is a separate Python script over the same CSV slice: it implements the same thresholds, but collapses each specimen to one of three outcomes only, \texttt{approve}, \texttt{conflict}, or \texttt{reject}. Table~\ref{tab:iris-slice-summary} reports the aggregate result.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccc|cccc}
+\toprule
+& \multicolumn{3}{c|}{Crisp baseline} & \multicolumn{4}{c}{SRA}\\
+Species & approve & conflict & reject & approve & approve+review & review & reject\\
+\midrule
+setosa & 0 & 0 & 4 & 0 & 0 & 0 & 4\\
+versicolor & 0 & 3 & 2 & 0 & 0 & 3 & 2\\
+virginica & 4 & 3 & 1 & 4 & 2 & 1 & 1\\
+\midrule
+Total & 4 & 6 & 7 & 4 & 2 & 4 & 7\\
+\bottomrule
+\end{tabular}
+\caption{Shared external-data comparison on the iris slice. The crisp baseline has only one conflict bucket; SRA splits that bucket into \emph{review only} and \emph{approve under review}.}
+\label{tab:iris-slice-summary}
+\end{table}
+
+This comparison is sharper than the portfolio baseline because both systems are executable and both run on the same external data slice. The crisp baseline reports six conflicts. SRA keeps four of them as review-only cases and turns two into \emph{approve+review}. No versicolor specimen becomes a plain approval; the two \emph{approve+review} cases are both true virginica specimens.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ccccc}
+\toprule
+Row id & True species & Baseline & SRA & conflict degree\\
+\midrule
+70 & versicolor & conflict & review & $m$\\
+77 & versicolor & conflict & review & $\ell$\\
+83 & versicolor & conflict & review & $m$\\
+114 & virginica & conflict & approve+review & $\ell$\\
+127 & virginica & conflict & review & $m$\\
+149 & virginica & conflict & approve+review & $\ell$\\
+\bottomrule
+\end{tabular}
+\caption{Conflict refinement on the shared iris slice. The six crisp conflicts split into four review-only cases and two approve-under-review cases, with conflict degrees $\ell$ and $m$ still visible.}
+\label{tab:iris-conflicts}
+\end{table}
+
+Table~\ref{tab:iris-conflicts} shows the divergence row by row. With shared measurements and shared thresholds, the baseline marks specimen 114 as a generic conflict, while SRA keeps the conflict degree $\ell$, retains the local atom \texttt{conflict(virginica(114))}, and still derives approval under review. The saturated SRA store for this benchmark contains 93 facts, stabilizes in four rounds, and yields global contradiction degree $\falseatom:m$ from the join of the six local specimen conflicts.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    ybar,
+    bar width=10pt,
+    width=0.82\linewidth,
+    height=0.28\textheight,
+    ylabel={specimens},
+    symbolic x coords={approve,approve+review,review,conflict,reject},
+    xtick=data,
+    ymin=0,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=2},
+    nodes near coords,
+    nodes near coords align={vertical},
+]
+\addplot coordinates {(approve,4) (approve+review,0) (review,0) (conflict,6) (reject,7)};
+\addplot coordinates {(approve,4) (approve+review,2) (review,4) (conflict,0) (reject,7)};
+\legend{crisp baseline,SRA}
+\end{axis}
+\end{tikzpicture}
+\caption{How the external iris baseline and SRA differ on the same specimens. The baseline has one conflict bucket; SRA refines it into review-only and approve-under-review outcomes.}
+\label{fig:iris-baseline-comparison}
+\end{figure}
+
+\subsection{Lifted propagation with irrelevant noise}
+
+The lifted benchmark computes an ancestor relation over a chain of ten parent facts and adds irrelevant noise facts. The recursive rules are:
+\[
+\mathsf{ancestor}(X,Y)\leftarrow \mathsf{parent}(X,Y),
+\]
+\[
+\mathsf{ancestor}(X,Z)\leftarrow \mathsf{parent}(X,Y),\mathsf{ancestor}(Y,Z).
+\]
+The noise facts have a predicate symbol that cannot match either body literal. Thus a good index should ignore them. Table~\ref{tab:indexing-results} shows the candidate-load comparison.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrrrr}
+\toprule
+Noise & Facts & Naive load & Indexed load & Naive rounds & Indexed rounds & Same store\\
+\midrule
+0   & 54  & 162  & 63 & 10 & 10 & yes\\
+50  & 104 & 312  & 63 & 10 & 10 & yes\\
+100 & 154 & 462  & 63 & 10 & 10 & yes\\
+200 & 254 & 762  & 63 & 10 & 10 & yes\\
+400 & 454 & 1362 & 63 & 10 & 10 & yes\\
+\bottomrule
+\end{tabular}
+\caption{Indexed lifted propagation preserves the saturated store while avoiding irrelevant candidate facts.}
+\label{tab:indexing-results}
+\end{table}
+
+The indexed load remains constant because the added noise predicate is filtered before unification. The naive load grows linearly with the store size. The equality of the saturated stores is the relevant semantic result: indexing changes the operational cost, not the meaning.
+
+The previous benchmark is intentionally favorable to predicate/arity indexing. To avoid overstating the result, we also evaluate an adversarial case in which irrelevant facts share the same predicate and arity as useful facts but fail to unify because of their internal structure. The useful facts have the form $\mathsf{edge}(\mathsf{valid},i)$, whereas the noise facts have the form $\mathsf{edge}(\mathsf{noise},i)$. The rule body asks for $\mathsf{edge}(\mathsf{valid},X)$. Table~\ref{tab:adversarial-indexing-results} shows the result.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{rrrrr}
+\toprule
+Noise & Store facts & Naive load & Indexed load & Same store\\
+\midrule
+0   & 100 & 100 & 50  & yes\\
+50  & 150 & 150 & 100 & yes\\
+100 & 200 & 200 & 150 & yes\\
+200 & 300 & 300 & 250 & yes\\
+\bottomrule
+\end{tabular}
+\caption{Adversarial same-predicate noise. Predicate/arity indexing still preserves semantics but cannot remove all irrelevant candidates.}
+\label{tab:adversarial-indexing-results}
+\end{table}
+
+This second indexing experiment is deliberately less flattering. Predicate/arity indexing excludes facts with unrelated symbols, but it does not implement deeper discrimination over arguments. Stronger term indexing therefore remains part of the implementation roadmap rather than a claimed result.
+Figure~\ref{fig:indexing-curves} complements the tables by making the favorable and adversarial trends visually comparable.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\linewidth,
+    height=0.24\textheight,
+    xlabel={noise facts},
+    ylabel={candidate load},
+    xmin=0,xmax=410,
+    ymin=0,ymax=1450,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\scriptsize},
+    ymajorgrids=true,
+]
+\addplot+[mark=*] coordinates {(0,162) (50,312) (100,462) (200,762) (400,1362)};
+\addplot+[mark=square*] coordinates {(0,63) (50,63) (100,63) (200,63) (400,63)};
+\legend{naive,indexed}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{0.47\linewidth}
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.95\linewidth,
+    height=0.24\textheight,
+    xlabel={same-predicate noise},
+    ylabel={candidate load},
+    xmin=0,xmax=210,
+    ymin=0,ymax=320,
+    legend style={at={(0.5,1.02)},anchor=south,legend columns=2,font=\scriptsize},
+    ymajorgrids=true,
+]
+\addplot+[mark=*] coordinates {(0,100) (50,150) (100,200) (200,300)};
+\addplot+[mark=square*] coordinates {(0,50) (50,100) (100,150) (200,250)};
+\legend{naive,indexed}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\caption{Indexing trends in the favorable and adversarial settings. Predicate/arity indexing can flatten the favorable curve, but under same-predicate noise it still grows because deeper structural discrimination is absent.}
+\label{fig:indexing-curves}
+\end{figure}
+
+\subsection{Rational-tree benchmarks}
+
+The rational-tree benchmark uses cyclic Oz terms. Let $X=f(X)$ and $Y=g(X,Y)$. The program contains
+\[
+(\mathsf{cyclic}(X):h)\leftarrow
+\]
+and
+\[
+(\mathsf{nested}(Y):\ell)\leftarrow(\mathsf{cyclic}(X):\ell).
+\]
+The prototype stabilizes after two rounds, producing two store facts:
+\[
+\mathsf{cyclic}(X):h,
+\qquad
+\mathsf{nested}(Y):\ell.
+\]
+This does not prove the full lifted theory, but it demonstrates that the executable representation can carry annotations over cyclic rational terms without flattening them into finite approximations.
+
+We also run three rational-tree stress cases: a simple self-cycle, a mutually recursive pair of cyclic terms, and an explicit conflict over a cyclic term. Table~\ref{tab:rt-stress} reports the results.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrrr}
+\toprule
+Case & Rounds & Store facts & Main positive & Conflict/derived\\
+\midrule
+Simple cycle & 2 & 2 & stream:$h$ & loop:$m$\\
+Mutual cycle & 2 & 2 & mutual:$h$ & projection:$m$\\
+Cyclic conflict & 2 & 3 & positive:$h$ & negative:$m$, $\falseatom:m$\\
+\bottomrule
+\end{tabular}
+\caption{Rational-tree stress cases over cyclic terms.}
+\label{tab:rt-stress}
+\end{table}
+
+The cyclic conflict case is especially relevant: the integrity mechanism works over a rational term just as it does over an ordinary ground atom. The prototype therefore supports graded inconsistency over regular infinite structures, subject to the finite-variant restrictions stated in the theory.
+These benchmark programs are template-bounded in the sense of Definition~\ref{def:template-bounded}, so their finite behavior is explained by an explicit syntactic witness rather than only by an abstract termination assumption.
+
+\subsection{Experimental analysis}
+
+The results line up with the intended semantics. The chain and source-bilattice sweeps validate elimination and partial residuals. The truth-status benchmark confirms that both bilattice orders are used operationally. The contradiction matrix and scaling benchmarks retain grade structure that a Boolean collapse erases. In the eligibility and portfolio cases, local conflicts remain attributable and unaffected approvals survive. On the shared iris slice, the crisp baseline reports six conflicts; SRA splits them into four review-only cases and two approve-under-review cases, without turning any versicolor specimen into a plain approval. The lifted runs preserve the semantic store while reducing candidate load in the favorable setting and exposing the current index limitation in the adversarial one. The rational-tree benchmarks show graded conflict over cyclic terms in the constructor-stable fragment claimed by the theory.
+
+This is a semantic and operational validation suite rather than a full systems benchmark. It now combines algebraic sweeps, application-style case studies, a shared-data executable comparison, and rational-tree stress cases. Larger datasets, repeated timing runs, and cross-system reimplementations remain future work.
+
+\subsection{Threats to validity}
+
+The main threats are about scale and scope. Most benchmarks are still synthetic; the iris slice adds real data, but only in a small controlled sample. Candidate load is a proxy for matching effort, not a runtime study. The rational-tree results cover constructor-stable fragments rather than arbitrary cyclic unification. The prototype is a library-level Mozart/Oz implementation, and the external comparison reaches a shared-data crisp baseline rather than a second annotated-logic engine.
+
+\subsection{Reproducibility package}
+
+The experimental artifact is organized as a small reproducible package. Table~\ref{tab:artifact} lists the main files. The implementation deliberately keeps the theory-facing constructs visible in the code: facts, rules, body guards, lattice operations, normalization, and saturation are represented directly rather than hidden behind a large framework.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{p{0.42\linewidth}p{0.48\linewidth}}
+\toprule
+File & Role\\
+\midrule
+\texttt{oz/SRA.oz} & ground annotated solver, source bilattice, truth status, and integrity rules\\
+\texttt{oz/SRALifted.oz} & lifted solver, variables, RT unification, indexing\\
+\texttt{contradiction\_benchmark.oz} & conflict matrix and scaled conflict benchmark\\
+\texttt{lifted\_noise\_benchmark.oz} & ancestor/noise indexing benchmark\\
+\texttt{q2\_benchmark\_suite.oz} & consolidated Q2 benchmark battery\\
+\texttt{data/iris\_virginica\_slice.csv} & external iris slice used by the shared-data benchmark\\
+\texttt{python/iris\_external\_baseline.py} & separate executable crisp baseline on the iris slice\\
+\texttt{tests/TestSRA.oz} & ground semantic regression tests\\
+\texttt{tests/TestSRALifted.oz} & lifted propagation regression tests\\
+\bottomrule
+\end{tabular}
+\caption{Files in the reproducibility package.}
+\label{tab:artifact}
+\end{table}
+
+The minimum reproducibility protocol is:
+\[
+\texttt{make -C sra-mozart test benchmarks}.
+\]
+The tests check semantic invariants, while the benchmarks produce the records reported in Tables~\ref{tab:residual-results}--\ref{tab:rt-stress} together with the iris-slice comparison in Tables~\ref{tab:iris-slice-summary} and~\ref{tab:iris-conflicts}. This is sufficient for artifact-level inspection of the present claims, although a stronger systems artifact should add automatic CSV export and plotting scripts.
+
+\section{Relation to Prior Work}
+
+\paragraph{Generalized annotated logic programming.}
+The closest semantic predecessor is GAP \cite{KiferSubrahmanian1992}. GAP provides the broad background for lattice-valued annotations and annotated derivability. SRA narrows that setting to a store-oriented operational account with a fixed residual update $\ominusk$, a bilattice status equation for signed atoms, explicit local/global contradiction facts, and a rational-tree execution layer. In GAP the main object is an annotated program and its models; here it is a normalized store advanced by $\PG(I)=I\vek\TG(I)$.
+
+\paragraph{Bilattice semantics.}
+Bilattices and their use in logic programming are foundational for this work \cite{Belnap1977,Ginsberg1988,Fitting1991,ArieliAvron1996}. SRA does not replace that tradition; it borrows its two-order algebraic setting and focuses on a solver-oriented propagation semantics. The knowledge order controls accumulation and residual subtraction, while the truth order controls status comparison after explicit negative evidence has been mapped by bilattice negation. Its non-explosive treatment of $\falseatom$ is also aligned with paraconsistent logic-programming semantics surveyed in \cite{DamasioPereira2005}.
+
+\paragraph{Annotated constraint logic programming.}
+Fruehwirth's Temporal Annotated Constraint Logic Programming is an important predecessor \cite{Fruhwirth1996}. TACLP already shows how annotated formulae can be executed in a CLP-style setting. SRA fixes a smaller Herbrand/rational-tree fragment and puts the emphasis elsewhere: residual subtraction is part of the semantics, truth-order status is explicit, and contradiction is represented as a graded store fact rather than left to the surrounding annotation discipline.
+
+\paragraph{Constraint Handling Rules.}
+CHR exposes propagation and simplification rules as a solver language \cite{Fruhwirth1998,SneyersVanWeertSchrijversDeKoninck2010}. Many of the rules used here could be encoded in CHR. What CHR does not fix by itself is the annotation algebra, the residual update, or the least-fixpoint reading of conflict degrees. In that sense, SRA is closer to a semantic specification for an annotation-aware solver than to an alternative implementation language.
+
+\paragraph{Soft constraints and provenance.}
+Semiring-based constraints and provenance semirings also attach algebraic information to solutions or derivations \cite{BistarelliMontanariRossi1997,GreenKarvounarakisTannen2007,DannertGraedelNaafTannen2021,BourgauxBourhisPeterfreundThomazo2022}. SRA is adjacent but distinct: it uses bilattice-style knowledge ordering to represent incomplete and contradictory support, and truth ordering to compare the status induced by positive and explicit negative evidence, rather than merely costs, preferences, or derivation polynomials.
+
+\paragraph{Summary comparison.}
+Table~\ref{tab:related-summary} places SRA among the closest families of work. GAP and bilattice logic programming provide the semantic background; TACLP and CHR provide the execution viewpoint; semiring frameworks provide an alternative algebraic treatment. What is specific here is the combination of knowledge-order residual subtraction, truth-order status interpretation, persistent store saturation, graded local/global contradiction, and rational-tree execution.
+
+Proposition~\ref{prop:separation-erase-keep} separates SRA from residual-free erase/keep updates on non-linear bilattices. Proposition~\ref{prop:truth-not-knowledge} shows that truth-order status comparisons are not reducible to knowledge-order comparisons on the same values. The iris benchmark adds an executable shared-data comparison: with the same thresholds, the crisp baseline has only \texttt{approve}/\texttt{conflict}/\texttt{reject}, while SRA refines the conflict bucket into \texttt{review} and \texttt{approve+review} and keeps local conflict grades visible. A full cross-system annotated-logic comparison remains open.
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.18\linewidth}p{0.13\linewidth}p{0.13\linewidth}p{0.17\linewidth}p{0.17\linewidth}}
+\toprule
+Framework & Annotations & Store-based & Graded conflict & Two-order role\\
+\midrule
+GAP & yes & not primary & model-dep. & not store-driven\\
+Bilattice LP & yes & not primary & yes & semantic\\
+TACLP & yes & yes & ann.-dep. & not residual\\
+CHR & by encoding & yes & by encoding & by host solver\\
+Semiring constraints & yes & yes & semiring-dep. & no truth order\\
+Implemented crisp baseline & no & yes & no & no truth order\\
+SRA & yes & yes & explicit degree & residual/status\\
+\bottomrule
+\end{tabular}
+\caption{High-level comparison with related frameworks.}
+\label{tab:related-summary}
+\end{table}
+
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{0.13\linewidth}p{0.22\linewidth}p{0.46\linewidth}}
+\toprule
+Framework & Direct support on the portfolio case & Still needed for SRA-equivalent output\\
+\midrule
+GAP & annotated facts, rules, and lattice-valued derivability & persistent store normalization, explicit $\falseatom$, residual subtraction, and an operational saturation account\\
+TACLP & store-oriented annotated propagation & a bilattice truth-status equation and a fixed residual algebra rather than user-chosen annotation updates\\
+CHR & executable propagation rules and solver control & a host bilattice domain together with a least-fixpoint reading of graded contradiction and residual coverage\\
+Semiring constraints & algebraic accumulation of costs or provenance & separate positive/negative evidence dimensions and a truth order for mixed statuses\\
+Implemented crisp baseline & shared feature predicates and deterministic rule execution & local conflict atoms, conflict grades, bilattice truth status, and approve-under-review outcomes\\
+\bottomrule
+\end{tabular}
+\caption{Concrete comparison obligations on the portfolio-screening and iris-slice benchmarks. Each nearby framework covers part of the examples, but each still needs additional machinery to recover the exact residual, status, and contradiction behavior claimed for SRA.}
+\label{tab:external-obligations}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    >=Latex,
+    font=\small,
+    block/.style={draw,rounded corners,align=center,text width=33mm,inner sep=4pt},
+    core/.style={draw,rounded corners,thick,fill=black!6,align=center,text width=38mm,inner sep=5pt}
+]
+\node[draw=none] at (-4.3,3.1) {\small semantic lineages};
+\node[draw=none] at (4.3,3.1) {\small execution lineages};
+
+\node[block] (bil) at (-4.3,1.6) {Bilattice LP\\two orders\\truth negation};
+\node[block] (gap) at (-4.3,-0.2) {GAP\\annotated\\derivability};
+\node[block] (semiring) at (-4.3,-2.0) {Semiring / provenance\\algebraic accumulation};
+\node[block] (taclp) at (4.3,1.6) {TACLP\\annotated CLP\\execution};
+\node[block] (chr) at (4.3,-0.6) {CHR\\solver-oriented\\propagation};
+\node[core] (sra) at (0,-0.15) {SRA\\residual propagation\\truth-status layer\\persistent store};
+
+\draw[->] (bil.east) -- (sra.west);
+\draw[->] (gap.east) -- (sra.west);
+\draw[->] (semiring.east) -- (sra.south west);
+\draw[->] (taclp.west) -- (sra.north east);
+\draw[->] (chr.west) -- (sra.east);
+\end{tikzpicture}
+\caption{Where SRA sits among the closest traditions. The left column contributes the algebraic reading of annotations, while the right column contributes the store-execution viewpoint; SRA combines these strands around residual propagation and truth-status interpretation.}
+\label{fig:related-map}
+\end{figure}
+
+\paragraph{Novelty boundary.}
+SRA is not the first annotated logic, the first bilattice semantics, or the first annotated constraint system. Its contribution is the residual view of annotated propagation:
+\[
+\text{uncovered demand}=\text{target support}\ominusk\text{available support},
+\]
+together with the bilattice-status equation
+\[
+\stat_I(A)=I(\poslit{A})\vek\bneg I(\neglit{A}),
+\]
+a persistent constraint-store semantics, localized and global contradiction layers, and an executable template-bounded rational-tree prototype.
+
+\section{Discussion}
+
+SRA combines five ingredients that are usually studied separately: signed Herbrand atoms, residual support reduction in the knowledge lattice, truth-status interpretation in the truth order, persistent store propagation, and local/global contradiction facts. Together they give a solver-oriented account of annotated paraconsistent reasoning in which contradiction remains measurable and unrelated derivations continue through the same store.
+
+The limits are also clear. The strongest equivalence and termination results are finite. The rational-tree layer is sound but fragmentary. The prototype is a library implementation rather than a kernel extension. The external comparison is stronger than before because it now includes a shared-data executable baseline, but it still stops short of a cross-system study against another annotated engine.
+
+\section{Conclusion}
+
+We presented Residual Annotated Herbrand Constraint Systems, a framework for annotated reasoning over Herbrand and template-bounded rational-tree structures. The main technical idea is to use the knowledge-order residual $\ominusk$ as a canonical subtraction of support, while the truth order interprets the unsigned status induced by signed evidence. This gives a principled residual support-reduction rule, a truth-status layer, localized and global contradiction facts, and a store-based propagation semantics.
+
+In finite ground Horn fragments, operational saturation computes the least fixpoint of the immediate consequence operator. Contradiction is internalized through a distinguished atom whose annotation measures the degree of conflict. In the lifted setting, rational-tree unification supports cyclic structures, while termination requires explicit finite-variant assumptions.
+
+The Mozart/Oz prototype indicates that the semantics is executable, that partial residuals appear on non-linear bilattices, and that graded contradictions are observable in benchmark outputs, including a shared external-data comparison against a crisp baseline. Future work will extend the implementation with deeper term indexing, larger external datasets, and a closer integration with Mozart's constraint-store machinery together with cross-system annotated-logic comparisons.
+
+\begin{thebibliography}{99}
+
+\bibitem{JaffarLassez1987}
+J.~Jaffar and J.-L.~Lassez.
+\newblock Constraint Logic Programming.
+\newblock In \emph{Proceedings of POPL}, pages 111--119. ACM, 1987.
+
+\bibitem{JaffarMaher1994}
+J.~Jaffar and M.~J.~Maher.
+\newblock Constraint Logic Programming: A Survey.
+\newblock \emph{The Journal of Logic Programming}, 19--20:503--581, 1994.
+
+\bibitem{MarriottStuckey1998}
+K.~Marriott and P.~J.~Stuckey.
+\newblock \emph{Programming with Constraints: An Introduction}.
+\newblock MIT Press, 1998.
+
+\bibitem{Saraswat1993}
+V.~A.~Saraswat.
+\newblock \emph{Concurrent Constraint Programming}.
+\newblock MIT Press, 1993.
+
+\bibitem{Colmerauer1982}
+A.~Colmerauer.
+\newblock Prolog and Infinite Trees.
+\newblock In K.~L.~Clark and S.-\AA.~T\"arnlund, editors, \emph{Logic Programming}, pages 231--251. Academic Press, 1982.
+
+\bibitem{Fisher1936}
+R.~A.~Fisher.
+\newblock The Use of Multiple Measurements in Taxonomic Problems.
+\newblock \emph{Annals of Eugenics}, 7(2):179--188, 1936.
+
+\bibitem{Belnap1977}
+N.~D.~Belnap.
+\newblock A Useful Four-Valued Logic.
+\newblock In J.~M.~Dunn and G.~Epstein, editors, \emph{Modern Uses of Multiple-Valued Logic}, pages 5--37. Springer, 1977.
+
+\bibitem{Ginsberg1988}
+M.~L.~Ginsberg.
+\newblock Multivalued Logics: A Uniform Approach to Reasoning in Artificial Intelligence.
+\newblock \emph{Computational Intelligence}, 4(3):265--316, 1988.
+
+\bibitem{Fitting1991}
+M.~Fitting.
+\newblock Bilattices and the Semantics of Logic Programming.
+\newblock \emph{Journal of Logic Programming}, 11(2):91--116, 1991.
+
+\bibitem{ArieliAvron1996}
+O.~Arieli and A.~Avron.
+\newblock Reasoning with Logical Bilattices.
+\newblock \emph{Journal of Logic, Language and Information}, 5:25--63, 1996.
+
+\bibitem{DamasioPereira2005}
+C.~V. Dam\'asio and L.~M. Pereira.
+\newblock A Survey of Paraconsistent Semantics for Logic Programs.
+\newblock \emph{Journal of Applied Logic}, 3:69--93, 2005.
+
+\bibitem{KiferSubrahmanian1992}
+M.~Kifer and V.~S.~Subrahmanian.
+\newblock Theory of Generalized Annotated Logic Programming and Its Applications.
+\newblock \emph{Journal of Logic Programming}, 12(3--4):335--367, 1992.
+
+\bibitem{Fruhwirth1996}
+T.~W.~Fr\"uhwirth.
+\newblock Temporal Annotated Constraint Logic Programming.
+\newblock \emph{Journal of Symbolic Computation}, 22(5--6):555--583, 1996.
+
+\bibitem{Fruhwirth1998}
+T.~W.~Fr\"uhwirth.
+\newblock Theory and Practice of Constraint Handling Rules.
+\newblock \emph{The Journal of Logic Programming}, 37(1--3):95--138, 1998.
+
+\bibitem{SneyersVanWeertSchrijversDeKoninck2010}
+J.~Sneyers, P.~Van Weert, T.~Schrijvers, and L.~De Koninck.
+\newblock As Time Goes By: Constraint Handling Rules --- A Survey of CHR Research from 1998 to 2007.
+\newblock \emph{Theory and Practice of Logic Programming}, 10(1):1--47, 2010.
+
+\bibitem{BistarelliMontanariRossi1997}
+S.~Bistarelli, U.~Montanari, and F.~Rossi.
+\newblock Semiring-Based Constraint Satisfaction and Optimization.
+\newblock \emph{Journal of the ACM}, 44(2):201--236, 1997.
+
+\bibitem{GreenKarvounarakisTannen2007}
+T.~J.~Green, G.~Karvounarakis, and V.~Tannen.
+\newblock Provenance Semirings.
+\newblock In \emph{Proceedings of PODS}, pages 31--40, 2007.
+
+\bibitem{DannertGraedelNaafTannen2021}
+K.~M.~Dannert, E.~Gr\"adel, M.~Naaf, and V.~Tannen.
+\newblock Semiring Provenance for Fixed-Point Logic.
+\newblock In \emph{Proceedings of CSL}, 2021.
+
+\bibitem{BourgauxBourhisPeterfreundThomazo2022}
+C.~Bourgaux, P.~Bourhis, L.~Peterfreund, and M.~Thomazo.
+\newblock Revisiting Semiring Provenance for Datalog.
+\newblock In \emph{Proceedings of KR}, pages 91--101, 2022.
+
+\end{thebibliography}
+
+\end{document}

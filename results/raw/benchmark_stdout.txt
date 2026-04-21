@@ -1,0 +1,112 @@
+ozc -c benchmarks/lifted_noise_benchmark.oz -o benchmarks/lifted_noise_benchmark.ozf
+ozc -c benchmarks/contradiction_benchmark.oz -o benchmarks/contradiction_benchmark.ozf
+ozc -c benchmarks/q2_benchmark_suite.oz -o benchmarks/q2_benchmark_suite.ozf
+ozengine benchmarks/lifted_noise_benchmark.ozf
+benchmark(chainSize:10 facts:254 indexedCandidateLoad:63 indexedRounds:10 naiveCandidateLoad:762 naiveRounds:10 name:lifted_noise noiseFacts:200 sameStore:true)
+ozengine benchmarks/contradiction_benchmark.ozf
+contradictionMatrix(booleanCollapse:conflict falseAnn:top gradeCounts:[count(ann:l n:7) count(ann:m n:5) count(ann:h n:3) count(ann:top n:1)] pairs:16)
+contradictionScale(booleanCollapse:conflict booleanConflicts:110 falseAnn:top gradeCounts:[count(ann:l n:40) count(ann:m n:30) count(ann:h n:30) count(ann:top n:10)] storeFacts:301 totalRules:300)
+ozengine benchmarks/q2_benchmark_suite.ozf
+q2ContradictionScale(rows:[scale(conflicts:20 falseAnn:top gradeCounts:[count(ann:l n:5) count(ann:m n:5) count(ann:h n:5) count(ann:top n:5)] k:5 rounds:2 rules:50 storeFacts:51) scale(conflicts:40 falseAnn:top gradeCounts:[count(ann:l n:10) count(ann:m n:10) count(ann:h n:10) count(ann:top n:10)] k:10 rounds:2 rules:100 storeFacts:101) scale(conflicts:80 falseAnn:top gradeCounts:[count(ann:l n:20) count(ann:m n:20) count(ann:h n:20) count(ann:top n:20)] k:20 rounds:2 rules:200 storeFacts:201) scale(conflicts:160 falseAnn:top gradeCounts:[count(ann:l n:40) count(ann:m n:40) count(ann:h n:40) count(ann:top n:40)] k:40 rounds:2 rules:400 storeFacts:401)])
+q2Residual(residual(eliminated:10 residualCounts:[count(ann:bot n:10) count(ann:l n:1) count(ann:m n:2) count(ann:h n:3) count(ann:top n:4)] total:20))
+q2ResidualSource(sourceResidual(eliminated:665 partial:2702 sample:sample(demand:ann(neg:[s3] pos:[s1 s2]) residual:ann(neg:[s3] pos:[s2]) support:ann(neg:nil pos:[s1])) total:4032 unchanged:665))
+q2BilatticeTruth(truthCase(falseBelowMixed:true knowledgeConflict:conflict(neg:ann(neg:nil pos:[s2]) pos:ann(neg:nil pos:[s1])) mixedBelowPositive:true mixedBelowTrue:true mixedStatus:ann(neg:[s2] pos:[s1]) negativeBelowUnknown:true negativeStatus:ann(neg:[s2] pos:nil) positiveStatus:ann(neg:nil pos:[s1]) unknownStatus:ann(neg:nil pos:nil)))
+q2CaseStudy(caseStudy(approveAlice:bot approveBob:h denyAlice:m falseAnn:m reviewAlice:m rounds:2 storeFacts:9))
+q2PortfolioCase(portfolioCase(approveCount:2 booleanConflicts:3 denyCount:3 directFalseAnn:m falseAnn:m localizedConflicts:3 reviewCount:3 rounds:3 rows:portfolio(applicant:person(alice 1) approve:bot conflict:true conflictAnn:m deny:m review:m)|portfolio(applicant:person(bob 1) approve:h conflict:false conflictAnn:bot deny:bot review:bot)|portfolio(applicant:person(carol 1) approve:bot conflict:true conflictAnn:m deny:m review:m)|portfolio(applicant:person(diego 1) approve:bot conflict:false conflictAnn:bot deny:bot review:bot)|portfolio(applicant:person(eva 1) approve:bot conflict:true conflictAnn:l deny:bot review:l)|portfolio(applicant:person(...) approve:bot conflict:false conflictAnn:bot deny:m review:bot)|portfolio(...)|...|... sameFalse:true storeFacts:31))
+q2PortfolioScale(rows:[portfolioScale(applicants:8 approveCount:2 blocks:1 denyCount:3 falseAnn:m localConflicts:3 reviewCount:3 rounds:3 storeFacts:31) portfolioScale(applicants:16 approveCount:4 blocks:2 denyCount:6 falseAnn:m localConflicts:6 reviewCount:6 rounds:3 storeFacts:61) portfolioScale(applicants:32 approveCount:8 blocks:4 denyCount:12 falseAnn:m localConflicts:12 reviewCount:12 rounds:3 storeFacts:121) portfolioScale(applicants:64 approveCount:16 blocks:8 denyCount:24 falseAnn:m localConflicts:24 reviewCount:24 rounds:3 storeFacts:241)])
+q2IrisSlice(irisSlice(baseline:baseline(approve:4 bySpecies:baselineSpecies(n:4 outcome:reject species:setosa)|baselineSpecies(n:3 outcome:conflict species:versicolor)|baselineSpecies(n:2 outcome:reject species:versicolor)|baselineSpecies(n:4 outcome:approve species:virginica)|baselineSpecies(n:3 outcome:conflict species:virginica)|baselineSpecies(...)|nil conflict:6 reject:7 undecided:0) falseAnn:m rounds:4 rows:irisRow(approveAnn:bot baseline:reject conflictAnn:bot id:0 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)|irisRow(approveAnn:bot baseline:reject conflictAnn:bot id:10 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)|irisRow(approveAnn:bot baseline:reject conflictAnn:bot id:25 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)|irisRow(approveAnn:bot baseline:reject conflictAnn:bot id:40 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)|irisRow(approveAnn:bot baseline:reject conflictAnn:bot id:68 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:versicolor)|irisRow(approveAnn:bot baseline:conflict conflictAnn:m id:70 negAnn:m outcome:review posAnn:h rejectAnn:bot reviewAnn:l species:versicolor)|irisRow(...)|...|... sra:sra(approve:4 approveReview:2 bySpecies:speciesOutcome(n:4 outcome:reject species:setosa)|speciesOutcome(n:3 outcome:review species:versicolor)|speciesOutcome(n:2 outcome:reject species:versicolor)|speciesOutcome(n:4 outcome:approve species:virginica)|speciesOutcome(n:2 outcome:approveReview species:virginica)|speciesOutcome(...)|...|... reject:7 review:4 undecided:0) storeFacts:93 total:17))
+q2Indexing(rows:[indexing(chain:10 facts:54 indexedLoad:63 indexedRounds:10 naiveLoad:162 naiveRounds:10 noise:0 sameStore:true) indexing(chain:10 facts:104 indexedLoad:63 indexedRounds:10 naiveLoad:312 naiveRounds:10 noise:50 sameStore:true) indexing(chain:10 facts:154 indexedLoad:63 indexedRounds:10 naiveLoad:462 naiveRounds:10 noise:100 sameStore:true) indexing(chain:10 facts:254 indexedLoad:63 indexedRounds:10 naiveLoad:762 naiveRounds:10 noise:200 sameStore:true) indexing(chain:10 facts:454 indexedLoad:63 indexedRounds:10 naiveLoad:1362 naiveRounds:10 noise:400 sameStore:true)])
+q2AdversarialIndexing(rows:[adversarialIndexing(facts:100 indexedLoad:50 naiveLoad:100 noise:0 sameStore:true valid:50) adversarialIndexing(facts:150 indexedLoad:100 naiveLoad:150 noise:50 sameStore:true valid:50) adversarialIndexing(facts:200 indexedLoad:150 naiveLoad:200 noise:100 sameStore:true valid:50) adversarialIndexing(facts:300 indexedLoad:250 naiveLoad:300 noise:200 sameStore:true valid:50)])
+q2RationalTree(cyclicAnn:h nestedAnn:l rounds:2 storeFacts:2)
+q2RationalStress(rows:[rt(loopAnn:m name:simpleCycle rounds:2 storeFacts:2 streamAnn:h) rt(mutualAnn:h name:mutualCycle projectionAnn:m rounds:2 storeFacts:2) rt(falseAnn:m name:cyclicConflict negAnn:m posAnn:h rounds:2 storeFacts:3)])
+exportScale(conflicts:20 falseAnn:top h:5 k:5 l:5 m:5 rounds:2 rules:50 storeFacts:51 top:5)
+exportScale(conflicts:40 falseAnn:top h:10 k:10 l:10 m:10 rounds:2 rules:100 storeFacts:101 top:10)
+exportScale(conflicts:80 falseAnn:top h:20 k:20 l:20 m:20 rounds:2 rules:200 storeFacts:201 top:20)
+exportScale(conflicts:160 falseAnn:top h:40 k:40 l:40 m:40 rounds:2 rules:400 storeFacts:401 top:40)
+exportResidualChain(bot:10 eliminated:10 h:3 l:1 m:2 top:4 total:20)
+exportResidualSource(eliminated:665 partial:2702 sampleDemand:ann(neg:[s3] pos:[s1 s2]) sampleResidual:ann(neg:[s3] pos:[s2]) sampleSupport:ann(neg:nil pos:[s1]) total:4032 unchanged:665)
+exportTruthCase(falseBelowMixed:true mixedBelowPositive:true mixedBelowTrue:true mixedStatus:ann(neg:[s2] pos:[s1]) negativeBelowUnknown:true negativeStatus:ann(neg:[s2] pos:nil) positiveStatus:ann(neg:nil pos:[s1]) unknownStatus:ann(neg:nil pos:nil))
+exportCaseStudy(approveAlice:bot approveBob:h denyAlice:m falseAnn:m reviewAlice:m rounds:2 storeFacts:9)
+exportPortfolioSummary(approveCount:2 booleanConflicts:3 denyCount:3 falseAnn:m localizedConflicts:3 reviewCount:3 rounds:3 storeFacts:31)
+exportPortfolioRow(applicant:person(alice 1) approve:bot conflict:true conflictAnn:m deny:m review:m)
+exportPortfolioRow(applicant:person(bob 1) approve:h conflict:false conflictAnn:bot deny:bot review:bot)
+exportPortfolioRow(applicant:person(carol 1) approve:bot conflict:true conflictAnn:m deny:m review:m)
+exportPortfolioRow(applicant:person(diego 1) approve:bot conflict:false conflictAnn:bot deny:bot review:bot)
+exportPortfolioRow(applicant:person(eva 1) approve:bot conflict:true conflictAnn:l deny:bot review:l)
+exportPortfolioRow(applicant:person(frank 1) approve:bot conflict:false conflictAnn:bot deny:m review:bot)
+exportPortfolioRow(applicant:person(grace 1) approve:h conflict:false conflictAnn:bot deny:bot review:bot)
+exportPortfolioRow(applicant:person(hugo 1) approve:bot conflict:false conflictAnn:bot deny:bot review:bot)
+exportPortfolioScale(applicants:8 approveCount:2 blocks:1 denyCount:3 falseAnn:m localConflicts:3 reviewCount:3 rounds:3 storeFacts:31)
+exportPortfolioScale(applicants:16 approveCount:4 blocks:2 denyCount:6 falseAnn:m localConflicts:6 reviewCount:6 rounds:3 storeFacts:61)
+exportPortfolioScale(applicants:32 approveCount:8 blocks:4 denyCount:12 falseAnn:m localConflicts:12 reviewCount:12 rounds:3 storeFacts:121)
+exportPortfolioScale(applicants:64 approveCount:16 blocks:8 denyCount:24 falseAnn:m localConflicts:24 reviewCount:24 rounds:3 storeFacts:241)
+exportIrisSummary(baselineApprove:4 baselineConflict:6 baselineReject:7 baselineUndecided:0 falseAnn:m rounds:4 sraApprove:4 sraApproveReview:2 sraReject:7 sraReview:4 sraUndecided:0 storeFacts:93 total:17)
+exportIrisBaselineSpecies(n:4 outcome:reject species:setosa)
+exportIrisBaselineSpecies(n:3 outcome:conflict species:versicolor)
+exportIrisBaselineSpecies(n:2 outcome:reject species:versicolor)
+exportIrisBaselineSpecies(n:4 outcome:approve species:virginica)
+exportIrisBaselineSpecies(n:3 outcome:conflict species:virginica)
+exportIrisBaselineSpecies(n:1 outcome:reject species:virginica)
+exportIrisSraSpecies(n:4 outcome:reject species:setosa)
+exportIrisSraSpecies(n:3 outcome:review species:versicolor)
+exportIrisSraSpecies(n:2 outcome:reject species:versicolor)
+exportIrisSraSpecies(n:4 outcome:approve species:virginica)
+exportIrisSraSpecies(n:2 outcome:approveReview species:virginica)
+exportIrisSraSpecies(n:1 outcome:review species:virginica)
+exportIrisSraSpecies(n:1 outcome:reject species:virginica)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:0 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:10 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:25 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:40 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:setosa)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:68 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:versicolor)
+exportIrisRow(approveAnn:bot baseline:conflict conflictAnn:m id:70 negAnn:m outcome:review posAnn:h rejectAnn:bot reviewAnn:l species:versicolor)
+exportIrisRow(approveAnn:bot baseline:conflict conflictAnn:l id:77 negAnn:m outcome:review posAnn:l rejectAnn:bot reviewAnn:l species:versicolor)
+exportIrisRow(approveAnn:bot baseline:conflict conflictAnn:m id:83 negAnn:h outcome:review posAnn:m rejectAnn:bot reviewAnn:l species:versicolor)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:91 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:versicolor)
+exportIrisRow(approveAnn:m baseline:approve conflictAnn:bot id:100 negAnn:bot outcome:approve posAnn:h rejectAnn:bot reviewAnn:bot species:virginica)
+exportIrisRow(approveAnn:m baseline:approve conflictAnn:bot id:109 negAnn:bot outcome:approve posAnn:h rejectAnn:bot reviewAnn:bot species:virginica)
+exportIrisRow(approveAnn:m baseline:conflict conflictAnn:l id:114 negAnn:l outcome:approveReview posAnn:h rejectAnn:bot reviewAnn:l species:virginica)
+exportIrisRow(approveAnn:m baseline:approve conflictAnn:bot id:118 negAnn:bot outcome:approve posAnn:h rejectAnn:bot reviewAnn:bot species:virginica)
+exportIrisRow(approveAnn:bot baseline:reject conflictAnn:bot id:119 negAnn:h outcome:reject posAnn:bot rejectAnn:m reviewAnn:bot species:virginica)
+exportIrisRow(approveAnn:bot baseline:conflict conflictAnn:m id:127 negAnn:m outcome:review posAnn:h rejectAnn:bot reviewAnn:l species:virginica)
+exportIrisRow(approveAnn:m baseline:approve conflictAnn:bot id:141 negAnn:bot outcome:approve posAnn:h rejectAnn:bot reviewAnn:bot species:virginica)
+exportIrisRow(approveAnn:m baseline:conflict conflictAnn:l id:149 negAnn:l outcome:approveReview posAnn:h rejectAnn:bot reviewAnn:l species:virginica)
+exportIndexing(chain:10 facts:54 indexedLoad:63 indexedRounds:10 naiveLoad:162 naiveRounds:10 noise:0 sameStore:true)
+exportIndexing(chain:10 facts:104 indexedLoad:63 indexedRounds:10 naiveLoad:312 naiveRounds:10 noise:50 sameStore:true)
+exportIndexing(chain:10 facts:154 indexedLoad:63 indexedRounds:10 naiveLoad:462 naiveRounds:10 noise:100 sameStore:true)
+exportIndexing(chain:10 facts:254 indexedLoad:63 indexedRounds:10 naiveLoad:762 naiveRounds:10 noise:200 sameStore:true)
+exportIndexing(chain:10 facts:454 indexedLoad:63 indexedRounds:10 naiveLoad:1362 naiveRounds:10 noise:400 sameStore:true)
+exportAdversarialIndexing(facts:100 indexedLoad:50 naiveLoad:100 noise:0 sameStore:true valid:50)
+exportAdversarialIndexing(facts:150 indexedLoad:100 naiveLoad:150 noise:50 sameStore:true valid:50)
+exportAdversarialIndexing(facts:200 indexedLoad:150 naiveLoad:200 noise:100 sameStore:true valid:50)
+exportAdversarialIndexing(facts:300 indexedLoad:250 naiveLoad:300 noise:200 sameStore:true valid:50)
+exportRationalTree(cyclicAnn:h nestedAnn:l rounds:2 storeFacts:2)
+exportRationalStress(falseAnn:bot name:simpleCycle primaryAnn:h rounds:2 secondaryAnn:m storeFacts:2)
+exportRationalStress(falseAnn:bot name:mutualCycle primaryAnn:h rounds:2 secondaryAnn:m storeFacts:2)
+exportRationalStress(falseAnn:m name:cyclicConflict primaryAnn:h rounds:2 secondaryAnn:m storeFacts:3)
+python3 python/iris_external_baseline.py
+irisExternalBaseline(summary(total:17 approve:4 conflict:6 reject:7 undecided:0 bySpecies:[count(species:setosa outcome:reject n:4) count(species:versicolor outcome:conflict n:3) count(species:versicolor outcome:reject n:2) count(species:virginica outcome:approve n:4) count(species:virginica outcome:conflict n:3) count(species:virginica outcome:reject n:1)] rows:[row(id:0 species:setosa outcome:reject conflict:clear) row(id:10 species:setosa outcome:reject conflict:clear) row(id:25 species:setosa outcome:reject conflict:clear) row(id:40 species:setosa outcome:reject conflict:clear) row(id:68 species:versicolor outcome:reject conflict:clear) row(id:70 species:versicolor outcome:conflict conflict:conflict) row(id:77 species:versicolor outcome:conflict conflict:conflict) row(id:83 species:versicolor outcome:conflict conflict:conflict) row(id:91 species:versicolor outcome:reject conflict:clear) row(id:100 species:virginica outcome:approve conflict:clear) row(id:109 species:virginica outcome:approve conflict:clear) row(id:114 species:virginica outcome:conflict conflict:conflict) row(id:118 species:virginica outcome:approve conflict:clear) row(id:119 species:virginica outcome:reject conflict:clear) row(id:127 species:virginica outcome:conflict conflict:conflict) row(id:141 species:virginica outcome:approve conflict:clear) row(id:149 species:virginica outcome:conflict conflict:conflict)]))
+EXPORT_IRIS_BASELINE_SUMMARY,total=17,approve=4,conflict=6,reject=7,undecided=0
+EXPORT_IRIS_BASELINE_SPECIES,species=setosa,outcome=reject,n=4
+EXPORT_IRIS_BASELINE_SPECIES,species=versicolor,outcome=conflict,n=3
+EXPORT_IRIS_BASELINE_SPECIES,species=versicolor,outcome=reject,n=2
+EXPORT_IRIS_BASELINE_SPECIES,species=virginica,outcome=approve,n=4
+EXPORT_IRIS_BASELINE_SPECIES,species=virginica,outcome=conflict,n=3
+EXPORT_IRIS_BASELINE_SPECIES,species=virginica,outcome=reject,n=1
+EXPORT_IRIS_BASELINE_ROW,id=0,species=setosa,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=10,species=setosa,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=25,species=setosa,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=40,species=setosa,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=68,species=versicolor,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=70,species=versicolor,outcome=conflict,conflict=conflict
+EXPORT_IRIS_BASELINE_ROW,id=77,species=versicolor,outcome=conflict,conflict=conflict
+EXPORT_IRIS_BASELINE_ROW,id=83,species=versicolor,outcome=conflict,conflict=conflict
+EXPORT_IRIS_BASELINE_ROW,id=91,species=versicolor,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=100,species=virginica,outcome=approve,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=109,species=virginica,outcome=approve,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=114,species=virginica,outcome=conflict,conflict=conflict
+EXPORT_IRIS_BASELINE_ROW,id=118,species=virginica,outcome=approve,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=119,species=virginica,outcome=reject,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=127,species=virginica,outcome=conflict,conflict=conflict
+EXPORT_IRIS_BASELINE_ROW,id=141,species=virginica,outcome=approve,conflict=clear
+EXPORT_IRIS_BASELINE_ROW,id=149,species=virginica,outcome=conflict,conflict=conflict

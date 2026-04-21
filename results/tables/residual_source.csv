@@ -1,0 +1,2 @@
+total,eliminated,unchanged,partial,sampleDemand,sampleSupport,sampleResidual
+4032,665,665,2702,ann(neg:[s3] pos:[s1 s2]),ann(neg:[] pos:[s1]),ann(neg:[s3] pos:[s2])

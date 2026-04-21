@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "contradiction_scale_k40",
+      "passed": true,
+      "details": "Expected k=40 to yield 160 conflicts."
+    },
+    {
+      "name": "residual_chain",
+      "passed": true,
+      "details": "Expected 20 chain residual comparisons with 10 eliminations."
+    },
+    {
+      "name": "residual_source_partial",
+      "passed": true,
+      "details": "Expected 2702 partial residuals on the source bilattice."
+    },
+    {
+      "name": "portfolio_summary",
+      "passed": true,
+      "details": "Expected portfolio totals approve=2, review=3, deny=3, localizedConflicts=3."
+    },
+    {
+      "name": "iris_summary",
+      "passed": true,
+      "details": "Expected shared iris totals to match the article."
+    },
+    {
+      "name": "external_baseline_summary",
+      "passed": true,
+      "details": "Expected the Python crisp baseline to report 4 approves, 6 conflicts, and 7 rejects."
+    },
+    {
+      "name": "indexing_noise_400",
+      "passed": true,
+      "details": "Expected indexed load 63 and naive load 1362 at noise=400."
+    },
+    {
+      "name": "rational_cyclic_conflict",
+      "passed": true,
+      "details": "Expected cyclicConflict to derive false:m."
+    }
+  ]
+}

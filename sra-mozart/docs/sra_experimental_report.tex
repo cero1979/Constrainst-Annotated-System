@@ -1,0 +1,361 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\title{Informe experimental preliminar\\
+Control de contradicciones en Sistemas de Restricciones Herbrand Anotados}
+\author{Prototipo Mozart/Oz para SRA}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Este documento resume la metodologia, los resultados y el analisis de una
+primera bateria experimental para validar el aporte central de los Sistemas de
+Restricciones Herbrand Anotados (SRA): el tratamiento de contradicciones como
+informacion graduada, no como simple fallo booleano. Los experimentos fueron
+ejecutados sobre un prototipo en Mozart/Oz que implementa propagacion Horn
+anotada, normalizacion por uniones en el orden de conocimiento y reglas de
+integridad que derivan un atomo distinguido \(\mathsf{false}\). Los resultados
+muestran que, mientras una abstraccion booleana solo detecta la existencia de
+conflicto, SRA conserva una distribucion por grado de soporte contradictorio.
+\end{abstract}
+
+\section{Objetivo}
+
+La motivacion de la implementacion no es afirmar que SRA sea siempre mas rapido
+que un motor Horn booleano, sino mostrar que SRA representa mas informacion en
+presencia de inconsistencia. En particular, si un atomo \(A\) y su negacion
+explicita \(\sim A\) estan ambos soportados, un sistema booleano normalmente
+colapsa la situacion a una senal unica de conflicto. En cambio, SRA deriva
+\[
+  \mathsf{false} : \lambda
+\]
+donde \(\lambda\) mide el soporte informacional comun de la contradiccion.
+
+El objetivo experimental es validar esta diferencia:
+\[
+  \text{contradiccion booleana}
+  \quad \text{vs.} \quad
+  \text{contradiccion anotada y graduada}.
+\]
+
+\section{Base metodologica}
+
+\subsection{Modelo implementado}
+
+El prototipo implementa el fragmento Horn ground finito del articulo y una capa
+experimental lifted. Para los experimentos de contradiccion se usa el nucleo
+ground, porque ahi la correspondencia entre propagacion operacional y punto fijo
+es directa.
+
+Los elementos centrales son:
+
+\begin{itemize}
+  \item una bilattice finita, usada aqui solamente a traves del orden de
+  conocimiento \(\leq_k\);
+  \item hechos anotados de la forma \(A:\lambda\);
+  \item reglas Horn anotadas;
+  \item propagacion por \(\star\)-hiperresolucion;
+  \item normalizacion de la tienda por cabeza usando \(\vee_k\);
+  \item reglas de integridad para hacer explicita la inconsistencia.
+\end{itemize}
+
+La cadena de conocimiento usada en los experimentos es
+\[
+  \bot < l < m < h < \top.
+\]
+En esta cadena, \(\wedge_k\) coincide con el minimo y \(\vee_k\) con el maximo.
+
+\subsection{Regla de integridad}
+
+Para cada atomo ground \(A\) se agrega una regla de integridad:
+\[
+  (\mathsf{false}:\top)
+  \leftarrow
+  (A:\bot),(\sim A:\bot).
+\]
+Si la tienda contiene \(A:\alpha\) y \(\sim A:\beta\), entonces la regla deriva
+\[
+  \mathsf{false} : \top \wedge_k \alpha \wedge_k \beta.
+\]
+En la cadena anterior esto equivale a
+\[
+  \mathsf{false} : \min(\alpha,\beta).
+\]
+Asi, la anotacion de \(\mathsf{false}\) captura la fuerza comun del conflicto.
+
+\subsection{Implementacion y reproducibilidad}
+
+Los experimentos se encuentran en:
+\[
+\texttt{sra-mozart/benchmarks/contradiction\_benchmark.oz}.
+\]
+
+Se ejecutan con:
+\[
+\texttt{make -C sra-mozart benchmarks}.
+\]
+
+El mismo comando ejecuta tambien un benchmark de carga de candidatos para el
+solver lifted indexado, pero el analisis principal de este informe se centra en
+el control de contradicciones.
+
+\section{Diseno experimental}
+
+\subsection{Experimento 1: matriz de contradicciones}
+
+El primer experimento genera todos los pares de soporte positivo y negativo:
+\[
+  [l,m,h,\top] \times [l,m,h,\top].
+\]
+Para cada par \((\alpha,\beta)\) se crea un atomo \(c(\alpha,\beta)\) con dos
+hechos:
+\[
+  c(\alpha,\beta):\alpha,
+  \qquad
+  \sim c(\alpha,\beta):\beta.
+\]
+Por tanto, hay \(4 \times 4 = 16\) contradicciones.
+
+El baseline booleano puede registrar solamente que existe conflicto. El sistema
+SRA debe producir ademas una distribucion de grados:
+\[
+  \min(\alpha,\beta).
+\]
+
+\subsection{Experimento 2: contradicciones mixtas a escala}
+
+El segundo experimento mezcla hechos no conflictivos y conflictivos:
+
+\begin{itemize}
+  \item 40 hechos positivos sin contraparte negativa;
+  \item 40 hechos negativos sin contraparte positiva;
+  \item 30 conflictos de soporte bajo;
+  \item 30 conflictos de soporte medio;
+  \item 30 conflictos de soporte alto;
+  \item 10 conflictos criticos;
+  \item 10 conflictos debiles adicionales.
+\end{itemize}
+
+El objetivo es observar si SRA conserva la distribucion de severidad incluso
+cuando la tienda contiene informacion no contradictoria.
+
+\section{Resultados}
+
+\subsection{Resultado de la matriz}
+
+La salida obtenida fue:
+
+\begin{verbatim}
+contradictionMatrix(
+  booleanCollapse:conflict
+  falseAnn:top
+  gradeCounts:[count(ann:l n:7) count(ann:m n:5)
+               count(ann:h n:3) count(ann:top n:1)]
+  pairs:16)
+\end{verbatim}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cc}
+\toprule
+Grado de contradiccion & Numero de casos \\
+\midrule
+\(l\) & 7 \\
+\(m\) & 5 \\
+\(h\) & 3 \\
+\(\top\) & 1 \\
+\midrule
+Total & 16 \\
+\bottomrule
+\end{tabular}
+\caption{Distribucion de contradicciones en la matriz completa de soportes.}
+\end{table}
+
+La distribucion coincide con lo esperado para la operacion minimo sobre la
+cadena \(l < m < h < \top\). Por ejemplo, solo el par
+\((\top,\top)\) produce contradiccion de grado \(\top\), mientras que cualquier
+par que incluya \(l\) produce contradiccion de grado \(l\).
+
+\subsection{Resultado del experimento mixto}
+
+La salida obtenida fue:
+
+\begin{verbatim}
+contradictionScale(
+  booleanCollapse:conflict
+  booleanConflicts:110
+  falseAnn:top
+  gradeCounts:[count(ann:l n:40) count(ann:m n:30)
+               count(ann:h n:30) count(ann:top n:10)]
+  storeFacts:301
+  totalRules:300)
+\end{verbatim}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{cc}
+\toprule
+Grado de contradiccion & Numero de conflictos \\
+\midrule
+\(l\) & 40 \\
+\(m\) & 30 \\
+\(h\) & 30 \\
+\(\top\) & 10 \\
+\midrule
+Total & 110 \\
+\bottomrule
+\end{tabular}
+\caption{Distribucion de contradicciones en el experimento mixto.}
+\end{table}
+
+El baseline booleano conserva solamente el dato:
+\[
+  110 \text{ conflictos}.
+\]
+SRA conserva el mismo conteo total, pero ademas distingue la severidad de cada
+conflicto.
+
+\subsection{Resultado complementario: indexacion lifted}
+
+Tambien se ejecuto un benchmark de carga de candidatos para el solver lifted.
+La salida fue:
+
+\begin{verbatim}
+benchmark(
+  chainSize:10
+  facts:254
+  indexedCandidateLoad:63
+  indexedRounds:10
+  naiveCandidateLoad:762
+  naiveRounds:10
+  name:lifted_noise
+  noiseFacts:200
+  sameStore:true)
+\end{verbatim}
+
+Este resultado no compara SRA contra logica booleana, sino dos implementaciones
+del mismo solver SRA lifted. El resultado muestra que la version indexada
+produce el mismo punto fijo, pero reduce la carga de candidatos de 762 a 63.
+
+\section{Analisis}
+
+\subsection{Aporte semantico}
+
+Los experimentos muestran una diferencia cualitativa clara. La abstraccion
+booleana responde a la pregunta:
+\[
+  \text{?hay contradiccion?}
+\]
+SRA responde ademas:
+\[
+  \text{?con que grado de soporte contradictorio?}
+\]
+
+Esta segunda pregunta es esencial en escenarios donde la inconsistencia no debe
+detener el razonamiento, sino ser administrada. Por ejemplo:
+
+\begin{itemize}
+  \item priorizacion de alertas;
+  \item analisis de procedencia;
+  \item razonamiento tolerante a inconsistencia;
+  \item integracion de fuentes con distinta confiabilidad;
+  \item explicacion de conflictos en bases de conocimiento.
+\end{itemize}
+
+\subsection{Lectura de \(\mathsf{falseAnn}\)}
+
+En ambos experimentos se obtiene:
+\[
+  \mathsf{falseAnn} = \top.
+\]
+Esto no significa que todos los conflictos sean criticos. Significa que existe
+al menos un conflicto con soporte \(\top\). Como la tienda normaliza hechos con
+la misma cabeza usando \(\vee_k\), todas las derivaciones de
+\(\mathsf{false}\) se acumulan en un unico hecho:
+\[
+  \mathsf{false} :
+  \bigvee_k \{\lambda_i : \mathsf{false}:\lambda_i \text{ derivado}\}.
+\]
+Por eso, para analisis fino no basta mirar solo \(\mathsf{falseAnn}\). Tambien
+se debe analizar la distribucion de conflictos por grado.
+
+\subsection{Costo computacional}
+
+El benchmark lifted con ruido muestra que el costo de propagacion puede
+controlarse mediante indexacion por predicado y aridad antes de invocar la
+unificacion racional. La carga de candidatos se redujo de 762 a 63 sin cambiar
+el punto fijo. Esto sugiere una ruta de ingenieria razonable hacia benchmarks
+mayores: mantener la semantica anotada, pero evitar trabajo operacional
+irrelevante.
+
+\section{Limitaciones}
+
+Esta evaluacion es preliminar. Las principales limitaciones son:
+
+\begin{itemize}
+  \item los experimentos de contradiccion usan el fragmento ground;
+  \item la capa lifted con arboles racionales aun es experimental;
+  \item los benchmarks actuales son sinteticos;
+  \item todavia no hay comparacion con implementaciones externas como CHR,
+  SWI-Prolog o un motor Horn booleano optimizado;
+  \item la salida todavia no se exporta automaticamente a CSV para construir
+  graficas.
+\end{itemize}
+
+Estas limitaciones no invalidan el resultado preliminar, pero delimitan el
+alcance de la evidencia actual.
+
+\section{Conclusiones}
+
+Los experimentos apoyan la hipotesis central: SRA aporta una forma efectiva de
+controlar contradicciones porque representa su grado informacional. Frente a un
+colapso booleano que solo reporta conflicto, SRA permite separar contradicciones
+debiles, medias, altas y criticas.
+
+En la matriz de 16 casos, SRA recupero la distribucion esperada:
+\[
+  l:7,\quad m:5,\quad h:3,\quad \top:1.
+\]
+En el experimento mixto, SRA distinguio 110 conflictos en cuatro niveles:
+\[
+  l:40,\quad m:30,\quad h:30,\quad \top:10.
+\]
+
+Por tanto, el aporte no es simplemente detectar inconsistencia, sino convertirla
+en informacion estructurada que puede ser usada para decision, priorizacion y
+razonamiento posterior. Esta es una base experimental solida para extender el
+articulo hacia una contribucion computacional: un solver SRA en Mozart/Oz con
+soporte progresivo para arboles racionales, indexacion y benchmarks
+reproducibles.
+
+\section{Trabajo futuro}
+
+Los siguientes pasos recomendados son:
+
+\begin{enumerate}
+  \item exportar resultados a CSV;
+  \item variar automaticamente la proporcion de hechos conflictivos;
+  \item generar graficas de distribucion por grado;
+  \item comparar contra un colapso booleano explicito;
+  \item incorporar fuentes/procedencias como anotaciones;
+  \item extender el benchmark a reglas lifted con terminos racionales.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,8 @@
+ozengine examples/article_example.ozf
+sraResult(rounds:4 store:[fact(ann:l atom:false) fact(ann:m atom:r) fact(ann:m atom:neg(s)) fact(ann:m atom:q) fact(ann:h atom:p) fact(ann:l atom:s)])
+annotation(negS:m s:l false:l)
+ozengine examples/rational_tree_example.ozf
+rationalTreeResult(rounds:2 store:[fact(ann:low atom:nested(g(f(f(f(f(f(...))))) g(f(f(f(f(...)))) g(f(f(f(...))) g(f(f(...)) g(f(...) g(...)))))))) fact(ann:high atom:cyclic(f(f(f(f(f(f(...))))))))])
+ozengine examples/lifted_ancestor_example.ozf
+liftedAncestor(rounds:3 store:[fact(ann:m atom:ancestor(alice carl)) fact(ann:h atom:parent(alice bob)) fact(ann:h atom:parent(bob carl)) fact(ann:m atom:ancestor(alice bob)) fact(ann:m atom:ancestor(bob carl))])
+queries(aliceBob:m aliceCarl:m bobCarl:m)

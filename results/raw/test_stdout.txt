@@ -1,0 +1,11 @@
+ozc -c oz/SRA.oz -o oz/SRA.ozf
+ozc -c oz/SRALifted.oz -o oz/SRALifted.ozf
+ozc -c tests/TestSRA.oz -o tests/TestSRA.ozf
+ozc -c tests/TestSRALifted.oz -o tests/TestSRALifted.ozf
+ozc -c examples/article_example.oz -o examples/article_example.ozf
+ozc -c examples/rational_tree_example.oz -o examples/rational_tree_example.ozf
+ozc -c examples/lifted_ancestor_example.oz -o examples/lifted_ancestor_example.ozf
+ozengine tests/TestSRA.ozf
+testSRA(1:ok fourRounds:1 fourStore:[fact(ann:t atom:a) fact(ann:f atom:b)] localizedStore:[fact(ann:l atom:false) fact(ann:l atom:s) fact(ann:h atom:p) fact(ann:m atom:q) fact(ann:m atom:neg(s)) fact(ann:m atom:r) fact(ann:l atom:conflict(s))] rounds:4 store:[fact(ann:l atom:false) fact(ann:m atom:r) fact(ann:m atom:neg(s)) fact(ann:m atom:q) fact(ann:h atom:p) fact(ann:l atom:s)])
+ozengine tests/TestSRALifted.ozf
+testSRALifted(1:ok ancestorRounds:3 ancestorStore:[fact(ann:m atom:ancestor(alice carl)) fact(ann:h atom:parent(alice bob)) fact(ann:h atom:parent(bob carl)) fact(ann:m atom:ancestor(alice bob)) fact(ann:m atom:ancestor(bob carl))] falseAnn:m)

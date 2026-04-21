@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
+<rect x="0.0" y="0.0" width="980.0" height="520.0" fill="#ffffff" />
+<text x="490.0" y="30.0" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Adversarial Indexing Load</text>
+<text x="490.0" y="500.0" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="normal">noise facts</text>
+<text x="24.0" y="245.0" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="normal">candidate load</text>
+<line x1="80" y1="60" x2="80" y2="430" stroke="#333" stroke-width="1.5" />
+<line x1="80" y1="430" x2="950" y2="430" stroke="#333" stroke-width="1.5" />
+<line x1="80" y1="430.0" x2="950" y2="430.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="434.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">0</text>
+<line x1="80" y1="356.0" x2="950" y2="356.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="360.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">60</text>
+<line x1="80" y1="282.0" x2="950" y2="282.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="286.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">120</text>
+<line x1="80" y1="208.0" x2="950" y2="208.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="212.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">180</text>
+<line x1="80" y1="134.0" x2="950" y2="134.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="138.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">240</text>
+<line x1="80" y1="60.0" x2="950" y2="60.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="64.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">300</text>
+<line x1="80.0" y1="60" x2="80.0" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="80.0" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">0</text>
+<line x1="297.5" y1="60" x2="297.5" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="297.5" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">50</text>
+<line x1="515.0" y1="60" x2="515.0" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="515.0" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">100</text>
+<line x1="950.0" y1="60" x2="950.0" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="950.0" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">200</text>
+<polyline fill="none" stroke="#E45756" stroke-width="3" points="80.0,306.7 297.5,245.0 515.0,183.3 950.0,60.0" />
+<circle cx="80.0" cy="306.7" r="4" fill="#E45756" />
+<text x="80.0" y="298.7" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">100</text>
+<circle cx="297.5" cy="245.0" r="4" fill="#E45756" />
+<text x="297.5" y="237.0" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">150</text>
+<circle cx="515.0" cy="183.3" r="4" fill="#E45756" />
+<text x="515.0" y="175.3" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">200</text>
+<circle cx="950.0" cy="60.0" r="4" fill="#E45756" />
+<text x="950.0" y="52.0" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">300</text>
+<rect x="770.0" y="40.0" width="14.0" height="14.0" fill="#E45756" />
+<text x="792.0" y="51.0" text-anchor="start" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">naive</text>
+<polyline fill="none" stroke="#4C78A8" stroke-width="3" points="80.0,368.3 297.5,306.7 515.0,245.0 950.0,121.7" />
+<circle cx="80.0" cy="368.3" r="4" fill="#4C78A8" />
+<text x="80.0" y="360.3" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">50</text>
+<circle cx="297.5" cy="306.7" r="4" fill="#4C78A8" />
+<text x="297.5" y="298.7" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">100</text>
+<circle cx="515.0" cy="245.0" r="4" fill="#4C78A8" />
+<text x="515.0" y="237.0" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">150</text>
+<circle cx="950.0" cy="121.7" r="4" fill="#4C78A8" />
+<text x="950.0" y="113.7" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">250</text>
+<rect x="770.0" y="60.0" width="14.0" height="14.0" fill="#4C78A8" />
+<text x="792.0" y="71.0" text-anchor="start" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">indexed</text>
+</svg>

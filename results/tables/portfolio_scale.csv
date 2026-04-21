@@ -1,0 +1,5 @@
+blocks,applicants,rounds,storeFacts,falseAnn,localConflicts,approveCount,reviewCount,denyCount
+1,8,3,31,m,3,2,3,3
+2,16,3,61,m,6,4,6,6
+4,32,3,121,m,12,8,12,12
+8,64,3,241,m,24,16,24,24

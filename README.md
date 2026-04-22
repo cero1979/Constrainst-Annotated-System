@@ -1,15 +1,14 @@
 # Constrainst-Annotated-System
 
+Reproducibility package for the SRA implementation and experiments.
 
 The repository contains the Mozart/Oz implementation, the external iris slice,
 the auxiliary Python baseline, the scripts used to regenerate the experimental
-outputs, and the materialized tables and figures that match the results
-reported in the article.
+outputs, and the materialized tables and figures produced by the artifact.
 
 ## What is in the repository
 
 - [sra-mozart/](sra-mozart): executable SRA prototype in Mozart/Oz.
-- [paper/](paper): article source and compiled PDF.
 - [scripts/reproduce.sh](scripts/reproduce.sh): one-command reproduction entrypoint.
 - [scripts/materialize_results.py](scripts/materialize_results.py): parses benchmark exports and generates CSV/SVG artifacts.
 - [results/](results): raw stdout, parsed JSON, CSV tables, SVG figures, and a generated result summary.
@@ -21,10 +20,6 @@ Core artifact:
 - Mozart/Oz (`ozc`, `ozengine`)
 - `make`
 - Python 3
-
-Optional:
-
-- TeX Live / `latexmk` to rebuild the article PDF
 
 The result-generation script uses only the Python standard library. No extra
 Python packages are required.
@@ -46,12 +41,6 @@ This command does five things:
 5. materializes raw outputs, parsed JSON, CSV tables, SVG figures, and a
    verification report under [results/](results).
 
-Build the article separately:
-
-```sh
-make paper
-```
-
 Run only the code-level checks:
 
 ```sh
@@ -68,7 +57,7 @@ After `make reproduce`, inspect these files first:
 - [results/json/verification.json](results/json/verification.json)
 - [results/RESULTS.md](results/RESULTS.md)
 
-The verification report checks the headline values used in the paper, including:
+The verification report checks the headline values used by the artifact, including:
 
 - contradiction scale at `k=40`: `160` conflicts,
 - source-bilattice partial residuals: `2702`,
@@ -153,8 +142,8 @@ directly auditable.
   exact machine-readable benchmark output rather than copied by hand.
 - The artifact is deterministic on the included data and benchmark instances.
 - The external comparison is against a crisp executable baseline, not against a
-  second annotated-logic engine. That limitation is explicit in the paper and
-  in the generated summary.
+  second annotated-logic engine. That limitation is explicit in the generated
+  summary.
 
 ## Minimal audit workflow
 
@@ -170,5 +159,4 @@ For a deeper audit:
 ```sh
 make reproduce
 open results/figures/iris_shared_comparison.svg
-open paper/SRA2.pdf
 ```

@@ -5,6 +5,7 @@ __pycache__/
 
 sra-mozart/**/*.ozf
 
+paper/
 paper/*.aux
 paper/*.bbl
 paper/*.bcf

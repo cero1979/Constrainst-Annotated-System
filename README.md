@@ -1,9 +1,5 @@
 # Constrainst-Annotated-System
 
-Reproducibility package for the article:
-
-- [paper/SRA2.pdf](paper/SRA2.pdf)
-- [paper/SRA2.tex](paper/SRA2.tex)
 
 The repository contains the Mozart/Oz implementation, the external iris slice,
 the auxiliary Python baseline, the scripts used to regenerate the experimental

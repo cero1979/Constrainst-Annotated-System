@@ -33,6 +33,9 @@ benchmarks/lifted_noise_benchmark.ozf: benchmarks/lifted_noise_benchmark.oz oz/S
 benchmarks/contradiction_benchmark.ozf: benchmarks/contradiction_benchmark.oz oz/SRA.ozf
 	$(OZC) -c $< -o $@
 
+benchmarks/residual_guard_benchmark.ozf: benchmarks/residual_guard_benchmark.oz oz/SRA.ozf
+	$(OZC) -c $< -o $@
+
 benchmarks/q2_benchmark_suite.ozf: benchmarks/q2_benchmark_suite.oz oz/SRA.ozf oz/SRALifted.ozf
 	$(OZC) -c $< -o $@
 
@@ -45,9 +48,10 @@ examples: all
 	$(OZENGINE) examples/rational_tree_example.ozf
 	$(OZENGINE) examples/lifted_ancestor_example.ozf
 
-benchmarks: benchmarks/lifted_noise_benchmark.ozf benchmarks/contradiction_benchmark.ozf benchmarks/q2_benchmark_suite.ozf
+benchmarks: benchmarks/lifted_noise_benchmark.ozf benchmarks/contradiction_benchmark.ozf benchmarks/residual_guard_benchmark.ozf benchmarks/q2_benchmark_suite.ozf
 	$(OZENGINE) benchmarks/lifted_noise_benchmark.ozf
 	$(OZENGINE) benchmarks/contradiction_benchmark.ozf
+	$(OZENGINE) benchmarks/residual_guard_benchmark.ozf
 	$(OZENGINE) benchmarks/q2_benchmark_suite.ozf
 	$(PYTHON) python/iris_external_baseline.py
 

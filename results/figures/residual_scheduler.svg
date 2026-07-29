@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
+<rect x="0.0" y="0.0" width="980.0" height="520.0" fill="#ffffff" />
+<text x="490.0" y="30.0" text-anchor="middle" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Rule Evaluations: Full Scan vs Residual Agenda</text>
+<text x="490.0" y="500.0" text-anchor="middle" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="normal">active chain rules</text>
+<text x="24.0" y="245.0" text-anchor="middle" transform="rotate(-90 24.0 245.0)" font-size="12" font-family="Arial, Helvetica, sans-serif" font-weight="normal">rule evaluations (log scale)</text>
+<line x1="80" y1="60" x2="80" y2="430" stroke="#333" stroke-width="1.5" />
+<line x1="80" y1="430" x2="950" y2="430" stroke="#333" stroke-width="1.5" />
+<line x1="80" y1="430.0" x2="950" y2="430.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="434.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">10</text>
+<line x1="80" y1="343.5" x2="950" y2="343.5" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="347.5" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">100</text>
+<line x1="80" y1="257.0" x2="950" y2="257.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="261.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">1,000</text>
+<line x1="80" y1="170.5" x2="950" y2="170.5" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="174.5" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">10,000</text>
+<line x1="80" y1="84.0" x2="950" y2="84.0" stroke="#dddddd" stroke-width="1" />
+<text x="70.0" y="88.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">100,000</text>
+<line x1="80.0" y1="60" x2="80.0" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="80.0" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">20</text>
+<line x1="204.3" y1="60" x2="204.3" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="204.3" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">40</text>
+<line x1="452.9" y1="60" x2="452.9" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="452.9" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">80</text>
+<line x1="950.0" y1="60" x2="950.0" y2="430" stroke="#f1f1f1" stroke-width="1" />
+<text x="950.0" y="454.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">160</text>
+<polyline fill="none" stroke="#E45756" stroke-width="3" points="80.0,227.0 204.3,176.9 452.9,125.8 950.0,74.2" />
+<circle cx="80.0" cy="227.0" r="4" fill="#E45756" />
+<text x="80.0" y="219.0" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">2222</text>
+<circle cx="204.3" cy="176.9" r="4" fill="#E45756" />
+<text x="204.3" y="168.9" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">8442</text>
+<circle cx="452.9" cy="125.8" r="4" fill="#E45756" />
+<text x="452.9" y="117.8" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">32882</text>
+<circle cx="950.0" cy="74.2" r="4" fill="#E45756" />
+<text x="950.0" y="66.2" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">129762</text>
+<rect x="770.0" y="40.0" width="14.0" height="14.0" fill="#E45756" />
+<text x="792.0" y="51.0" text-anchor="start" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">full scan</text>
+<polyline fill="none" stroke="#4C78A8" stroke-width="3" points="80.0,404.0 204.3,377.9 452.9,351.9 950.0,325.8" />
+<circle cx="80.0" cy="404.0" r="4" fill="#4C78A8" />
+<text x="80.0" y="396.0" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">20</text>
+<circle cx="204.3" cy="377.9" r="4" fill="#4C78A8" />
+<text x="204.3" y="369.9" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">40</text>
+<circle cx="452.9" cy="351.9" r="4" fill="#4C78A8" />
+<text x="452.9" y="343.9" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">80</text>
+<circle cx="950.0" cy="325.8" r="4" fill="#4C78A8" />
+<text x="950.0" y="317.8" text-anchor="middle" font-size="10" font-family="Arial, Helvetica, sans-serif" font-weight="normal">160</text>
+<rect x="770.0" y="60.0" width="14.0" height="14.0" fill="#4C78A8" />
+<text x="792.0" y="71.0" text-anchor="start" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal">residual agenda</text>
+</svg>

@@ -17,6 +17,16 @@
       "details": "Expected 2702 partial residuals on the source bilattice."
     },
     {
+      "name": "residual_obligation_trace",
+      "passed": true,
+      "details": "Expected two partial obligation updates and the same saturated store."
+    },
+    {
+      "name": "residual_scheduler_equivalence",
+      "passed": true,
+      "details": "Expected all residual-scheduler cases to match round-based saturation."
+    },
+    {
       "name": "portfolio_summary",
       "passed": true,
       "details": "Expected portfolio totals approve=2, review=3, deny=3, localizedConflicts=3."

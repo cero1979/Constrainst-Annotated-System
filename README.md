@@ -61,6 +61,9 @@ The verification report checks the headline values used by the artifact, includi
 
 - contradiction scale at `k=40`: `160` conflicts,
 - source-bilattice partial residuals: `2702`,
+- residual guard trace: `2` proper partial obligations before discharge,
+- residual agenda: the same saturated store as round-based propagation in all
+  four scheduler cases,
 - portfolio case: `approve=2`, `review=3`, `deny=3`,
 - shared iris slice:
   - crisp baseline: `approve=4`, `conflict=6`, `reject=7`,
@@ -81,6 +84,8 @@ to confirm they match:
 - [results/tables/contradiction_scale.csv](results/tables/contradiction_scale.csv)
 - [results/tables/residual_chain.csv](results/tables/residual_chain.csv)
 - [results/tables/residual_source.csv](results/tables/residual_source.csv)
+- [results/tables/residual_obligation.csv](results/tables/residual_obligation.csv)
+- [results/tables/residual_scheduler.csv](results/tables/residual_scheduler.csv)
 - [results/tables/portfolio_summary.csv](results/tables/portfolio_summary.csv)
 - [results/tables/portfolio_rows.csv](results/tables/portfolio_rows.csv)
 - [results/tables/portfolio_scale.csv](results/tables/portfolio_scale.csv)
@@ -97,6 +102,7 @@ The figures are produced directly from the benchmark exports and written as
 plain SVG files:
 
 - [results/figures/contradiction_scale.svg](results/figures/contradiction_scale.svg)
+- [results/figures/residual_scheduler.svg](results/figures/residual_scheduler.svg)
 - [results/figures/portfolio_scale.svg](results/figures/portfolio_scale.svg)
 - [results/figures/iris_shared_comparison.svg](results/figures/iris_shared_comparison.svg)
 - [results/figures/indexing_load.svg](results/figures/indexing_load.svg)
@@ -119,6 +125,7 @@ Regression tests:
 Benchmarks:
 
 - [sra-mozart/benchmarks/contradiction_benchmark.oz](sra-mozart/benchmarks/contradiction_benchmark.oz)
+- [sra-mozart/benchmarks/residual_guard_benchmark.oz](sra-mozart/benchmarks/residual_guard_benchmark.oz)
 - [sra-mozart/benchmarks/lifted_noise_benchmark.oz](sra-mozart/benchmarks/lifted_noise_benchmark.oz)
 - [sra-mozart/benchmarks/q2_benchmark_suite.oz](sra-mozart/benchmarks/q2_benchmark_suite.oz)
 
@@ -141,6 +148,9 @@ directly auditable.
   human-readable records so the CSV tables and SVG figures are regenerated from
   exact machine-readable benchmark output rather than copied by hand.
 - The artifact is deterministic on the included data and benchmark instances.
+- The residual scheduler chart counts logical full-scan rule evaluations and
+  residual rule activations. It is a mechanism-level comparison, not a
+  wall-clock performance claim.
 - The external comparison is against a crisp executable baseline, not against a
   second annotated-logic engine. That limitation is explicit in the generated
   summary.

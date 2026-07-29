@@ -1,11 +1,18 @@
 ozc -c benchmarks/lifted_noise_benchmark.oz -o benchmarks/lifted_noise_benchmark.ozf
 ozc -c benchmarks/contradiction_benchmark.oz -o benchmarks/contradiction_benchmark.ozf
+ozc -c benchmarks/residual_guard_benchmark.oz -o benchmarks/residual_guard_benchmark.ozf
 ozc -c benchmarks/q2_benchmark_suite.oz -o benchmarks/q2_benchmark_suite.ozf
 ozengine benchmarks/lifted_noise_benchmark.ozf
 benchmark(chainSize:10 facts:254 indexedCandidateLoad:63 indexedRounds:10 naiveCandidateLoad:762 naiveRounds:10 name:lifted_noise noiseFacts:200 sameStore:true)
 ozengine benchmarks/contradiction_benchmark.ozf
 contradictionMatrix(booleanCollapse:conflict falseAnn:top gradeCounts:[count(ann:l n:7) count(ann:m n:5) count(ann:h n:3) count(ann:top n:1)] pairs:16)
 contradictionScale(booleanCollapse:conflict booleanConflicts:110 falseAnn:top gradeCounts:[count(ann:l n:40) count(ann:m n:30) count(ann:h n:30) count(ann:top n:10)] storeFacts:301 totalRules:300)
+ozengine benchmarks/residual_guard_benchmark.ozf
+exportResidualObligation(afterS1:ann(neg:nil pos:[s2 s3]) afterS2:ann(neg:nil pos:[s3]) afterS3:ann(neg:nil pos:nil) approved:ann(neg:nil pos:[s1 s2 s3]) initial:ann(neg:nil pos:[s1 s2 s3]) partialUpdates:2 residualUpdates:3 sameStore:true)
+exportResidualScheduler(active:20 fullRounds:21 fullRuleEvaluations:2222 inactive:80 residualRuleActivations:20 residualUpdates:20 rules:101 sameStore:true supportUpdates:21)
+exportResidualScheduler(active:40 fullRounds:41 fullRuleEvaluations:8442 inactive:160 residualRuleActivations:40 residualUpdates:40 rules:201 sameStore:true supportUpdates:41)
+exportResidualScheduler(active:80 fullRounds:81 fullRuleEvaluations:32882 inactive:320 residualRuleActivations:80 residualUpdates:80 rules:401 sameStore:true supportUpdates:81)
+exportResidualScheduler(active:160 fullRounds:161 fullRuleEvaluations:129762 inactive:640 residualRuleActivations:160 residualUpdates:160 rules:801 sameStore:true supportUpdates:161)
 ozengine benchmarks/q2_benchmark_suite.ozf
 q2ContradictionScale(rows:[scale(conflicts:20 falseAnn:top gradeCounts:[count(ann:l n:5) count(ann:m n:5) count(ann:h n:5) count(ann:top n:5)] k:5 rounds:2 rules:50 storeFacts:51) scale(conflicts:40 falseAnn:top gradeCounts:[count(ann:l n:10) count(ann:m n:10) count(ann:h n:10) count(ann:top n:10)] k:10 rounds:2 rules:100 storeFacts:101) scale(conflicts:80 falseAnn:top gradeCounts:[count(ann:l n:20) count(ann:m n:20) count(ann:h n:20) count(ann:top n:20)] k:20 rounds:2 rules:200 storeFacts:201) scale(conflicts:160 falseAnn:top gradeCounts:[count(ann:l n:40) count(ann:m n:40) count(ann:h n:40) count(ann:top n:40)] k:40 rounds:2 rules:400 storeFacts:401)])
 q2Residual(residual(eliminated:10 residualCounts:[count(ann:bot n:10) count(ann:l n:1) count(ann:m n:2) count(ann:h n:3) count(ann:top n:4)] total:20))

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -230,14 +231,18 @@ def svg_text(
     anchor: str = "middle",
     size: int = 12,
     weight: str = "normal",
+    rotation: int = 0,
 ) -> str:
     escaped = (
         text.replace("&", "&amp;")
         .replace("<", "&lt;")
         .replace(">", "&gt;")
     )
+    transform = (
+        f' transform="rotate({rotation} {x:.1f} {y:.1f})"' if rotation else ""
+    )
     return (
-        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}" '
+        f'<text x="{x:.1f}" y="{y:.1f}" text-anchor="{anchor}"{transform} '
         f'font-size="{size}" font-family="Arial, Helvetica, sans-serif" '
         f'font-weight="{weight}">{escaped}</text>'
     )
@@ -267,7 +272,14 @@ def render_grouped_bar_chart(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         rect(0, 0, width, height, "#ffffff"),
         svg_text(width / 2, 30, title, size=20, weight="bold"),
-        svg_text(24, margin_top + plot_height / 2, y_label, anchor="middle", size=12),
+        svg_text(
+            24,
+            margin_top + plot_height / 2,
+            y_label,
+            anchor="middle",
+            size=12,
+            rotation=-90,
+        ),
         f'<line x1="{margin_left}" y1="{margin_top}" x2="{margin_left}" y2="{margin_top + plot_height}" stroke="#333" stroke-width="1.5" />',
         f'<line x1="{margin_left}" y1="{margin_top + plot_height}" x2="{margin_left + plot_width}" y2="{margin_top + plot_height}" stroke="#333" stroke-width="1.5" />',
     ]
@@ -316,6 +328,8 @@ def render_line_chart(
     series: list[tuple[str, str, list[int]]],
     x_label: str,
     y_label: str,
+    *,
+    log_y: bool = False,
 ) -> None:
     width = 980
     height = 520
@@ -325,35 +339,60 @@ def render_line_chart(
     margin_bottom = 90
     plot_width = width - margin_left - margin_right
     plot_height = height - margin_top - margin_bottom
-    max_y = max(max(values) for _, _, values in series)
-    max_y = max(max_y, 1)
+    all_y = [value for _, _, values in series for value in values]
+    max_y = max(max(all_y), 1)
     min_x = min(x_values)
     max_x = max(x_values)
     x_span = max(max_x - min_x, 1)
 
+    if log_y:
+        if any(value <= 0 for value in all_y):
+            raise ValueError("Log-scale line charts require strictly positive values")
+        min_log = math.floor(math.log10(min(all_y)))
+        max_log = math.log10(max_y)
+        log_span = max(max_log - min_log, 1.0)
+        max_log += 0.04 * log_span
+
+        def y_coord(value: float) -> float:
+            fraction = (math.log10(value) - min_log) / (max_log - min_log)
+            return margin_top + plot_height - plot_height * fraction
+
+        y_ticks = [10**power for power in range(min_log, math.floor(max_log) + 1)]
+    else:
+
+        def y_coord(value: float) -> float:
+            return margin_top + plot_height - plot_height * value / max_y
+
+        y_ticks = [max_y * tick / 5 for tick in range(6)]
+
     def x_coord(value: int) -> float:
         return margin_left + plot_width * (value - min_x) / x_span
-
-    def y_coord(value: int) -> float:
-        return margin_top + plot_height - plot_height * value / max_y
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">',
         rect(0, 0, width, height, "#ffffff"),
         svg_text(width / 2, 30, title, size=20, weight="bold"),
         svg_text(width / 2, height - 20, x_label, size=12),
-        svg_text(24, margin_top + plot_height / 2, y_label, anchor="middle", size=12),
+        svg_text(
+            24,
+            margin_top + plot_height / 2,
+            y_label,
+            anchor="middle",
+            size=12,
+            rotation=-90,
+        ),
         f'<line x1="{margin_left}" y1="{margin_top}" x2="{margin_left}" y2="{margin_top + plot_height}" stroke="#333" stroke-width="1.5" />',
         f'<line x1="{margin_left}" y1="{margin_top + plot_height}" x2="{margin_left + plot_width}" y2="{margin_top + plot_height}" stroke="#333" stroke-width="1.5" />',
     ]
 
-    for tick in range(6):
-        value = max_y * tick / 5
-        y = margin_top + plot_height - plot_height * tick / 5
+    for value in y_ticks:
+        y = y_coord(value)
         parts.append(
             f'<line x1="{margin_left}" y1="{y:.1f}" x2="{margin_left + plot_width}" y2="{y:.1f}" stroke="#dddddd" stroke-width="1" />'
         )
-        parts.append(svg_text(margin_left - 10, y + 4, str(int(value)), anchor="end", size=11))
+        parts.append(
+            svg_text(margin_left - 10, y + 4, f"{int(value):,}", anchor="end", size=11)
+        )
 
     for x in x_values:
         px = x_coord(x)
@@ -400,6 +439,7 @@ def write_results_summary(data: dict[str, Any]) -> None:
     summary = data["iris_summary"][0]
     portfolio = data["portfolio_summary"][0]
     residual_source = data["residual_source"][0]
+    residual_obligation = data["residual_obligation"][0]
     lines = [
         "# Generated Results",
         "",
@@ -409,6 +449,11 @@ def write_results_summary(data: dict[str, Any]) -> None:
         "",
         f"- Contradiction scale reaches `160` conflicts at `k=40`.",
         f"- Source-bilattice residuals produce `2702` partial reductions out of `4032` demand/support pairs.",
+        (
+            "- Incremental residual guards preserve the round-based fixed point; "
+            f"the source-obligation trace contains `{residual_obligation['partialUpdates']}` "
+            "genuine partial updates before discharge."
+        ),
         f"- Portfolio case yields `approve=2`, `review=3`, `deny=3`, and `localizedConflicts=3`.",
         (
             "- Shared iris slice totals: baseline "
@@ -449,6 +494,10 @@ def main() -> None:
     scale_rows = sorted(record_rows(exports, "exportScale"), key=lambda row: row["k"])
     residual_chain = record_rows(exports, "exportResidualChain")
     residual_source = record_rows(exports, "exportResidualSource")
+    residual_obligation = record_rows(exports, "exportResidualObligation")
+    residual_scheduler = sorted(
+        record_rows(exports, "exportResidualScheduler"), key=lambda row: row["active"]
+    )
     truth_case = record_rows(exports, "exportTruthCase")
     case_study = record_rows(exports, "exportCaseStudy")
     portfolio_summary = record_rows(exports, "exportPortfolioSummary")
@@ -492,6 +541,19 @@ def main() -> None:
         "residual_source_partial",
         residual_source and residual_source[0]["partial"] == 2702,
         "Expected 2702 partial residuals on the source bilattice.",
+    )
+    record_check(
+        "residual_obligation_trace",
+        residual_obligation
+        and residual_obligation[0]["partialUpdates"] == 2
+        and residual_obligation[0]["sameStore"] is True,
+        "Expected two partial obligation updates and the same saturated store.",
+    )
+    record_check(
+        "residual_scheduler_equivalence",
+        len(residual_scheduler) == 4
+        and all(row["sameStore"] is True for row in residual_scheduler),
+        "Expected all residual-scheduler cases to match round-based saturation.",
     )
     record_check(
         "portfolio_summary",
@@ -543,6 +605,8 @@ def main() -> None:
             "scale_rows": scale_rows,
             "residual_chain": residual_chain,
             "residual_source": residual_source,
+            "residual_obligation": residual_obligation,
+            "residual_scheduler": residual_scheduler,
             "truth_case": truth_case,
             "case_study": case_study,
             "portfolio_summary": portfolio_summary,
@@ -599,6 +663,41 @@ def main() -> None:
             "sampleDemand",
             "sampleSupport",
             "sampleResidual",
+        ],
+    )
+    write_csv(
+        TABLES_DIR / "residual_obligation.csv",
+        [
+            {
+                key: stringify(value) if isinstance(value, (Record, list)) else value
+                for key, value in row.items()
+            }
+            for row in residual_obligation
+        ],
+        [
+            "initial",
+            "afterS1",
+            "afterS2",
+            "afterS3",
+            "partialUpdates",
+            "residualUpdates",
+            "sameStore",
+            "approved",
+        ],
+    )
+    write_csv(
+        TABLES_DIR / "residual_scheduler.csv",
+        residual_scheduler,
+        [
+            "active",
+            "inactive",
+            "rules",
+            "fullRounds",
+            "fullRuleEvaluations",
+            "residualRuleActivations",
+            "residualUpdates",
+            "supportUpdates",
+            "sameStore",
         ],
     )
     write_csv(
@@ -806,6 +905,26 @@ def main() -> None:
         ],
         "conflicts",
     )
+    render_line_chart(
+        FIGURES_DIR / "residual_scheduler.svg",
+        "Rule Evaluations: Full Scan vs Residual Agenda",
+        [row["active"] for row in residual_scheduler],
+        [
+            (
+                "full scan",
+                "#E45756",
+                [row["fullRuleEvaluations"] for row in residual_scheduler],
+            ),
+            (
+                "residual agenda",
+                "#4C78A8",
+                [row["residualRuleActivations"] for row in residual_scheduler],
+            ),
+        ],
+        "active chain rules",
+        "rule evaluations (log scale)",
+        log_y=True,
+    )
     render_grouped_bar_chart(
         FIGURES_DIR / "portfolio_scale.svg",
         "Portfolio Decisions Across Blocks",
@@ -877,6 +996,7 @@ def main() -> None:
             "iris_summary": iris_summary,
             "portfolio_summary": portfolio_summary,
             "residual_source": residual_source,
+            "residual_obligation": residual_obligation,
         }
     )
 

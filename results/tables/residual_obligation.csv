@@ -1,0 +1,2 @@
+initial,afterS1,afterS2,afterS3,partialUpdates,residualUpdates,sameStore,approved
+ann(neg:[] pos:[s1 s2 s3]),ann(neg:[] pos:[s2 s3]),ann(neg:[] pos:[s3]),ann(neg:[] pos:[]),2,3,True,ann(neg:[] pos:[s1 s2 s3])

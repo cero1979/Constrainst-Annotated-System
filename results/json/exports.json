@@ -104,6 +104,112 @@
         "unchanged": 665
       }
     ],
+    "residual_obligation": [
+      {
+        "afterS1": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s2",
+              "s3"
+            ]
+          }
+        },
+        "afterS2": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s3"
+            ]
+          }
+        },
+        "afterS3": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": []
+          }
+        },
+        "approved": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s1",
+              "s2",
+              "s3"
+            ]
+          }
+        },
+        "initial": {
+          "label": "ann",
+          "positional": [],
+          "named": {
+            "neg": [],
+            "pos": [
+              "s1",
+              "s2",
+              "s3"
+            ]
+          }
+        },
+        "partialUpdates": 2,
+        "residualUpdates": 3,
+        "sameStore": true
+      }
+    ],
+    "residual_scheduler": [
+      {
+        "active": 20,
+        "fullRounds": 21,
+        "fullRuleEvaluations": 2222,
+        "inactive": 80,
+        "residualRuleActivations": 20,
+        "residualUpdates": 20,
+        "rules": 101,
+        "sameStore": true,
+        "supportUpdates": 21
+      },
+      {
+        "active": 40,
+        "fullRounds": 41,
+        "fullRuleEvaluations": 8442,
+        "inactive": 160,
+        "residualRuleActivations": 40,
+        "residualUpdates": 40,
+        "rules": 201,
+        "sameStore": true,
+        "supportUpdates": 41
+      },
+      {
+        "active": 80,
+        "fullRounds": 81,
+        "fullRuleEvaluations": 32882,
+        "inactive": 320,
+        "residualRuleActivations": 80,
+        "residualUpdates": 80,
+        "rules": 401,
+        "sameStore": true,
+        "supportUpdates": 81
+      },
+      {
+        "active": 160,
+        "fullRounds": 161,
+        "fullRuleEvaluations": 129762,
+        "inactive": 640,
+        "residualRuleActivations": 160,
+        "residualUpdates": 160,
+        "rules": 801,
+        "sameStore": true,
+        "supportUpdates": 161
+      }
+    ],
     "truth_case": [
       {
         "falseBelowMixed": true,

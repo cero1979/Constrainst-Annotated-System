@@ -1,4 +1,4 @@
-# Experiments for Contradiction Control
+# Experiments for Residual Propagation and Contradiction Control
 
 The main empirical motivation of the SRA prototype is not raw speed over
 Boolean Horn reasoning. The key claim is semantic: an annotated system can
@@ -7,7 +7,29 @@ detect contradictions while preserving their informational strength.
 The benchmark in `benchmarks/contradiction_benchmark.oz` is designed to make
 that claim visible.
 
-## Experiment 1: Contradiction Matrix
+## Experiment 1: Incremental Residual Guards
+
+`benchmarks/residual_guard_benchmark.oz` connects residual subtraction to rule
+execution. For a source demand `{s1,s2,s3}`, independent support events produce:
+
+```text
+initial  = {s1,s2,s3}
+after s1 = {s2,s3}
+after s2 = {s3}
+after s3 = {}
+```
+
+The last residual is bottom, so the guarded rule becomes enabled. The benchmark
+checks that residual-agenda saturation and the round-based reference semantics
+produce the same store.
+
+Four synthetic cases compare logical scheduler work. With `160` active rules
+and `640` dormant rules, full round scans account for `129762` rule
+evaluations, while the residual agenda records `160` rule activations and `160`
+residual updates. These are deterministic operation counts, not wall-clock
+measurements: the current prototype still uses simple lists internally.
+
+## Experiment 2: Contradiction Matrix
 
 The knowledge chain is:
 
@@ -63,7 +85,7 @@ conflict
 SRA reports both global inconsistency (`falseAnn:top`) and the distribution of
 contradiction strengths.
 
-## Experiment 2: Scaled Mixed Contradictions
+## Experiment 3: Scaled Mixed Contradictions
 
 The second experiment mixes:
 
@@ -107,5 +129,5 @@ filtering, alerting, provenance analysis, or inconsistency-tolerant reasoning.
 make -C sra-mozart benchmarks
 ```
 
-The benchmark is deterministic and has no external dependencies beyond
+The benchmarks are deterministic and have no external dependencies beyond
 Mozart/Oz.

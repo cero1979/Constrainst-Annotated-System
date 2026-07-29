@@ -15,6 +15,8 @@ export
    lookup: Lookup
    entails: Entails
    ominus: Ominus
+   bodyResiduals: BodyResiduals
+   saturateResidual: SaturateResidual
    truthStatus: TruthStatus
    atomsOfProgram: AtomsOfProgram
 define
@@ -262,6 +264,143 @@ define
       end
    in
       {LeastIn B {Collect B.values nil}}
+   end
+
+   fun {BodyResiduals B Store BodyLits}
+      case BodyLits of nil then nil
+      [] Lit|Rest then
+         residual(atom:Lit.atom
+                  required:Lit.ann
+                  missing:{Ominus B Lit.ann {Lookup B Store Lit.atom}})
+         |{BodyResiduals B Store Rest}
+      end
+   end
+
+   fun {InitialResiduals B BodyLits}
+      case BodyLits of nil then nil
+      [] Lit|Rest then
+         residual(atom:Lit.atom required:Lit.ann missing:Lit.ann)
+         |{InitialResiduals B Rest}
+      end
+   end
+
+   fun {RuleStates B Program}
+      case Program of nil then nil
+      [] R|Rest then
+         rstate(rule:R residuals:{InitialResiduals B R.body})
+         |{RuleStates B Rest}
+      end
+   end
+
+   fun {InitialAgenda B Program}
+      case Program of nil then nil
+      [] R|Rest then
+         if R.body == nil andthen R.ann \= B.bottom then
+            {Fact R.head R.ann}|{InitialAgenda B Rest}
+         else
+            {InitialAgenda B Rest}
+         end
+      end
+   end
+
+   fun {AllResidualsBottom B Residuals}
+      case Residuals of nil then true
+      [] R|Rest then
+         R.missing == B.bottom andthen {AllResidualsBottom B Rest}
+      end
+   end
+
+   fun {UpdateResiduals B Residuals Atom Ann}
+      case Residuals of nil then
+         residualUpdate(residuals:nil affected:false updates:0 partial:0)
+      [] R|Rest then
+         Tail = {UpdateResiduals B Rest Atom Ann}
+      in
+         if R.atom == Atom then
+            Missing = {Ominus B R.missing Ann}
+            Partial =
+               if Missing \= R.missing andthen Missing \= B.bottom
+               then 1 else 0 end
+         in
+            residualUpdate(
+               residuals:residual(atom:R.atom
+                                  required:R.required
+                                  missing:Missing)|Tail.residuals
+               affected:true
+               updates:Tail.updates+1
+               partial:Tail.partial+Partial)
+         else
+            residualUpdate(
+               residuals:R|Tail.residuals
+               affected:Tail.affected
+               updates:Tail.updates
+               partial:Tail.partial)
+         end
+      end
+   end
+
+   fun {UpdateRuleStates B States Atom Ann Store}
+      fun {Loop Remaining StateAcc EventAcc Updates Partial Activations}
+         case Remaining of nil then
+            stateUpdate(states:{Reverse StateAcc}
+                        events:{Reverse EventAcc}
+                        residualUpdates:Updates
+                        partialUpdates:Partial
+                        ruleActivations:Activations)
+         [] S|Rest then
+            U = {UpdateResiduals B S.residuals Atom Ann}
+            NextState = rstate(rule:S.rule residuals:U.residuals)
+         in
+            if U.affected andthen {AllResidualsBottom B U.residuals} then
+               Derived = {RuleSupport B Store S.rule}
+            in
+               case Derived of unit then
+                  {Loop Rest NextState|StateAcc EventAcc
+                   Updates+U.updates Partial+U.partial Activations+1}
+               else
+                  {Loop Rest NextState|StateAcc Derived|EventAcc
+                   Updates+U.updates Partial+U.partial Activations+1}
+               end
+            else
+               {Loop Rest NextState|StateAcc EventAcc
+                Updates+U.updates Partial+U.partial Activations}
+            end
+         end
+      end
+   in
+      {Loop States nil nil 0 0 0}
+   end
+
+   fun {SaturateResidual B Program}
+      fun {Loop Agenda Store States SupportUpdates ResidualUpdates
+           PartialUpdates RuleActivations}
+         case Agenda of nil then
+            result(store:Store
+                   supportUpdates:SupportUpdates
+                   residualUpdates:ResidualUpdates
+                   partialUpdates:PartialUpdates
+                   ruleActivations:RuleActivations)
+         [] F|Rest then
+            Old = {Lookup B Store F.atom}
+            New = {B.join Old F.ann}
+         in
+            if New == Old then
+               {Loop Rest Store States SupportUpdates ResidualUpdates
+                PartialUpdates RuleActivations}
+            else
+               NewStore = {Normalize B {Fact F.atom New}|Store}
+               U = {UpdateRuleStates B States F.atom New NewStore}
+            in
+               {Loop {Append Rest U.events} NewStore U.states
+                SupportUpdates+1
+                ResidualUpdates+U.residualUpdates
+                PartialUpdates+U.partialUpdates
+                RuleActivations+U.ruleActivations}
+            end
+         end
+      end
+   in
+      {Loop {InitialAgenda B Program} nil {RuleStates B Program} 0 0 0 0}
    end
 
    fun {TruthStatus B Store Atom}

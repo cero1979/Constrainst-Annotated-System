@@ -1,9 +1,7 @@
 # SRA Mozart/Oz Prototype
 
-This directory contains a first executable prototype for the finite ground Horn
-fragment of the article:
-
-`Annotated Herbrand Constraint Systems: *-Resolution, Fixpoint Semantics, and Termination in Finite Fragments`.
+This directory contains the executable Mozart/Oz prototype for the finite
+annotated Horn core, plus an experimental lifted rational-tree layer.
 
 The current code implements the part used by the main correspondence theorem:
 
@@ -12,6 +10,7 @@ The current code implements the part used by the main correspondence theorem:
 - guarded `star`-hyperresolution;
 - store normalization by headwise `join_k`;
 - iterative saturation until a least fixpoint is reached;
+- incremental body obligations computed with knowledge residual subtraction;
 - explicit inconsistency through integrity rules deriving `false`.
 
 ## Files
@@ -20,6 +19,7 @@ The current code implements the part used by the main correspondence theorem:
 - `oz/SRALifted.oz`: experimental lifted solver with explicit variables and rational-tree unification.
 - `tests/TestSRA.oz`: regression tests for the article example, `ominus_k`, and Belnap FOUR.
 - `tests/TestSRALifted.oz`: lifted tests for non-ground rules, repeated variables, contradictions, and cyclic terms.
+- `benchmarks/residual_guard_benchmark.oz`: partial source obligations and residual-agenda equivalence.
 - `examples/article_example.oz`: small runnable version of the running example.
 - `examples/rational_tree_example.oz`: smoke test using cyclic Oz terms as fact heads.
 - `examples/lifted_ancestor_example.oz`: non-ground recursive ancestor example.
@@ -54,25 +54,19 @@ Program =
 
 Result = {SRA.saturate B Program}
 Store = Result.store
+
+ResidualResult = {SRA.saturateResidual B Program}
+ResidualStore = ResidualResult.store
 ```
 
 Facts are represented as `fact(atom:A ann:L)`.
 Rules are represented as `rule(head:H ann:A body:BodyLits)`.
 Negative atoms are represented as `neg(A)`.
 
-## Research Roadmap
-
-This prototype is intentionally the verified ground core. The next engineering
-step is a lifted layer over rational trees:
-
-1. represent atoms as Oz terms and allow cyclic terms in the structural store;
-2. replace head equality by rational-tree unification;
-3. normalize facts modulo rational-tree equivalence;
-4. add an agenda/semi-naive scheduler to avoid full rescans;
-5. benchmark against bounded grounding, SWI-Prolog rational trees, and CHR.
-
-The ground solver should remain as the executable semantic reference for the
-lifted rational-tree implementation.
+`saturate` is the round-based semantic reference. `saturateResidual` keeps one
+residual obligation per body literal and updates only rules affected by a
+support event. The test suite and residual benchmark compare their saturated
+stores.
 
 ## Lifted Experimental Layer
 
@@ -105,6 +99,17 @@ calling the rational-tree unifier. This preserves the result and reduces
 irrelevant unification attempts.
 
 ## Benchmark Smoke Test
+
+`benchmarks/residual_guard_benchmark.oz` validates the operational use of
+`ominus_k`. On the source bilattice, the guard demand
+`{s1,s2,s3}` evolves through the exact obligations
+`{s1,s2,s3}`, `{s2,s3}`, `{s3}`, and `{}`. The benchmark also compares the
+residual agenda with full round scans on four deterministic rule families; all
+four stores agree.
+
+The reported `fullRuleEvaluations` and `residualRuleActivations` fields count
+logical work under the two schedulers. They do not constitute a wall-clock
+performance comparison.
 
 `benchmarks/lifted_noise_benchmark.oz` compares the naive and indexed candidate
 loads on a recursive ancestor workload with unrelated noise facts.

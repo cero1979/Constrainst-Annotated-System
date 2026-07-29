@@ -1,0 +1,5 @@
+active,inactive,rules,fullRounds,fullRuleEvaluations,residualRuleActivations,residualUpdates,supportUpdates,sameStore
+20,80,101,21,2222,20,20,21,True
+40,160,201,41,8442,40,40,41,True
+80,320,401,81,32882,80,80,81,True
+160,640,801,161,129762,160,160,161,True
